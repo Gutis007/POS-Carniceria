@@ -11,32 +11,6 @@ using PosPrincesa.Dominio.Reglas;
 
 namespace PosPrincesa.App.VistasModelo;
 
-/// <summary>Botón de producto de las pestañas y sugerencia del buscador (F3).</summary>
-public sealed partial class ProductoVentaViewModel(ProductoVentaDto producto) : ObservableObject
-{
-    public ProductoVentaDto Producto { get; } = producto;
-
-    public string Nombre => Producto.Nombre;
-
-    public string Detalle => $"{Producto.Precio} / {(Producto.Unidad == UnidadVenta.Kilo ? "kg" : "pza")}";
-
-    [ObservableProperty]
-    private bool _seleccionado;
-}
-
-/// <summary>Pestaña de categoría; <see cref="CategoriaId"/> nulo es "★ Favoritos".</summary>
-public sealed partial class PestanaVentaViewModel(string nombre, int? categoriaId, int? productos) : ObservableObject
-{
-    public string Nombre { get; } = nombre;
-
-    public int? CategoriaId { get; } = categoriaId;
-
-    public string Cuenta { get; } = productos?.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
-
-    [ObservableProperty]
-    private bool _seleccionado;
-}
-
 public sealed class RenglonVentaViewModel(RenglonCapturaDto renglon)
 {
     public RenglonCapturaDto Renglon { get; } = renglon;
@@ -60,15 +34,6 @@ public sealed partial class VentasViewModel(IEjecutorServicios ejecutor, IDialog
 {
     private static readonly CultureInfo Invariante = CultureInfo.InvariantCulture;
 
-    private CatalogoVentaDto _catalogo = new([], []);
-    private bool _actualizandoTexto;
-
-    public ObservableCollection<PestanaVentaViewModel> Pestanas { get; } = [];
-
-    public ObservableCollection<ProductoVentaViewModel> Botones { get; } = [];
-
-    public ObservableCollection<ProductoVentaViewModel> Sugerencias { get; } = [];
-
     public ObservableCollection<RenglonVentaViewModel> Renglones { get; } = [];
 
     public IReadOnlyList<OpcionViewModel> Formas { get; } =
@@ -83,18 +48,9 @@ public sealed partial class VentasViewModel(IEjecutorServicios ejecutor, IDialog
     [NotifyPropertyChangedFor(nameof(TextoCliente), nameof(TextoLista), nameof(TextoRenglones), nameof(TextoKilosPiezas), nameof(PuedeCambiarCliente), nameof(PuedeRepetirCompra), nameof(SurtiendoPedido), nameof(TextoPedido))]
     private EstadoVentaDto? _estado;
 
+    /// <summary>D-110: campo "Código de barras": lo llena el lector o se escribe y se confirma con Enter.</summary>
     [ObservableProperty]
-    private string _productoTexto = string.Empty;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(EtiquetaCantidad))]
-    private ProductoVentaViewModel? _productoElegido;
-
-    [ObservableProperty]
-    private ProductoVentaViewModel? _sugerenciaSeleccionada;
-
-    [ObservableProperty]
-    private string _cantidadTexto = string.Empty;
+    private string _codigoTexto = string.Empty;
 
     [ObservableProperty]
     private RenglonVentaViewModel? _renglonSeleccionado;
@@ -117,8 +73,6 @@ public sealed partial class VentasViewModel(IEjecutorServicios ejecutor, IDialog
     private string _textoCaja = string.Empty;
 
     public event EventHandler? EnfocarProducto;
-
-    public event EventHandler? EnfocarCantidad;
 
     public string TextoCliente => Estado is not { HayVenta: true } ? "—" : Estado.Cliente ?? Estado.TipoCliente ?? "Sin cliente";
 
@@ -160,8 +114,6 @@ public sealed partial class VentasViewModel(IEjecutorServicios ejecutor, IDialog
         ? "—"
         : $"{Estado.Kilos.ToString("0.000", Invariante)} kg · {Estado.Piezas.ToString(Invariante)} pza";
 
-    public string EtiquetaCantidad => ProductoElegido?.Producto.Unidad == UnidadVenta.Pieza ? "Cantidad (pza)" : "Cantidad (kg)";
-
     // D-36: el cliente se elige al empezar la venta; con productos capturados ya no se cambia.
     public bool PuedeCambiarCliente => Estado is not { Renglones.Count: > 0 };
 
@@ -190,24 +142,9 @@ public sealed partial class VentasViewModel(IEjecutorServicios ejecutor, IDialog
             }
 
             Mostrar(estado);
-            await CargarCatalogoAsync();
             await CargarBarraAsync();
             EnfocarProducto?.Invoke(this, EventArgs.Empty);
         });
-    }
-
-    private async Task CargarCatalogoAsync()
-    {
-        _catalogo = await ejecutor.EjecutarAsync<VentaService, CatalogoVentaDto>(v => v.CatalogoParaVentaAsync());
-        var elegida = Pestanas.FirstOrDefault(p => p.Seleccionado)?.CategoriaId;
-        Pestanas.Clear();
-        Pestanas.Add(new PestanaVentaViewModel("★ Favoritos", null, null));
-        foreach (var categoria in _catalogo.Categorias)
-        {
-            Pestanas.Add(new PestanaVentaViewModel(categoria.Nombre, categoria.Id, categoria.Productos));
-        }
-
-        ElegirPestana(Pestanas.FirstOrDefault(p => p.CategoriaId == elegida) ?? Pestanas[0]);
     }
 
     [ObservableProperty]
@@ -237,156 +174,80 @@ public sealed partial class VentasViewModel(IEjecutorServicios ejecutor, IDialog
         RenglonSeleccionado = Renglones.FirstOrDefault(r => r.Renglon.Indice == indice) ?? Renglones.LastOrDefault();
     }
 
+    private void LimpiarCaptura()
+    {
+        CodigoTexto = string.Empty;
+        EnfocarProducto?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>D-110: Enter en "Código de barras". Vacío abre la búsqueda; con texto busca el código (como el lector).</summary>
     [RelayCommand]
-    private void ElegirPestana(PestanaVentaViewModel pestana)
-    {
-        foreach (var p in Pestanas)
-        {
-            p.Seleccionado = p == pestana;
-        }
+    private Task ConfirmarCodigoAsync() =>
+        string.IsNullOrWhiteSpace(CodigoTexto) ? BuscarProductoAsync() : EscanearAsync(CodigoTexto);
 
-        Botones.Clear();
-        var productos = pestana.CategoriaId is { } id
-            ? _catalogo.Productos.Where(p => p.CategoriaId == id)
-            : _catalogo.Productos.Where(p => p.Favorito);
-        foreach (var producto in productos)
-        {
-            Botones.Add(new ProductoVentaViewModel(producto) { Seleccionado = producto.Id == ProductoElegido?.Producto.Id });
-        }
-    }
-
-    // F3: el buscador busca en todo el catálogo, sin importar mayúsculas ni acentos.
-    partial void OnProductoTextoChanged(string value)
-    {
-        if (_actualizandoTexto)
-        {
-            return;
-        }
-
-        ProductoElegido = null;
-        Sugerencias.Clear();
-        if (!string.IsNullOrWhiteSpace(value))
-        {
-            foreach (var producto in _catalogo.Productos.Where(p => BuscadorTexto.Coincide(value, p.Nombre)).Take(8))
-            {
-                Sugerencias.Add(new ProductoVentaViewModel(producto));
-            }
-        }
-
-        SugerenciaSeleccionada = Sugerencias.FirstOrDefault();
-        Mensaje = null;
-    }
-
-    public void MoverSugerencia(int paso)
-    {
-        if (Sugerencias.Count == 0)
-        {
-            return;
-        }
-
-        var actual = SugerenciaSeleccionada is null ? -1 : Sugerencias.IndexOf(SugerenciaSeleccionada);
-        SugerenciaSeleccionada = Sugerencias[Math.Clamp(actual + paso, 0, Sugerencias.Count - 1)];
-    }
-
-    /// <summary>Enter en el campo Producto: toma la sugerencia marcada y pasa a Cantidad.</summary>
-    public void ConfirmarProducto()
-    {
-        if (ProductoElegido is not null)
-        {
-            EnfocarCantidad?.Invoke(this, EventArgs.Empty);
-            return;
-        }
-
-        if (SugerenciaSeleccionada is { } sugerencia)
-        {
-            ElegirProducto(sugerencia);
-            return;
-        }
-
-        Mensaje = string.IsNullOrWhiteSpace(ProductoTexto)
-            ? "Escribe el nombre del producto o elige uno de los botones."
-            : $"No encontré \"{ProductoTexto.Trim()}\". Revisa el nombre o búscalo en las pestañas.";
-    }
-
+    /// <summary>
+    /// D-110: F3 o [Buscar producto…]. Ventana con pestañas de categoría y columnas nombre, categoría y precio del
+    /// cliente; al elegir, la ventana de cantidad.
+    /// </summary>
     [RelayCommand]
-    private void ElegirProducto(ProductoVentaViewModel producto)
+    private async Task BuscarProductoAsync()
     {
-        _actualizandoTexto = true;
-        ProductoTexto = producto.Nombre;
-        _actualizandoTexto = false;
-        Sugerencias.Clear();
-        ProductoElegido = new ProductoVentaViewModel(producto.Producto);
-        foreach (var boton in Botones)
+        CatalogoVentaDto catalogo;
+        try
         {
-            boton.Seleccionado = boton.Producto.Id == producto.Producto.Id;
+            catalogo = await ejecutor.EjecutarAsync<VentaService, CatalogoVentaDto>(v => v.CatalogoParaVentaAsync());
+        }
+        catch (Exception error)
+        {
+            Mensaje = $"No se pudo leer el catálogo. Inténtalo otra vez. ({error.Message})";
+            return;
         }
 
-        Mensaje = null;
-        EnfocarCantidad?.Invoke(this, EventArgs.Empty);
+        var precioDe = Estado?.TipoCliente is { } tipo ? $"Precio ({tipo})" : "Precio";
+        var producto = await dialogos.MostrarAsync(new BuscarProductoDialogViewModel(catalogo, precioDe));
+        if (producto is null)
+        {
+            EnfocarProducto?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        await PedirCantidadYAgregarAsync(producto);
     }
 
-    /// <summary>Enter Agregar (RF-18): el servicio valida la cantidad (RN-12) y pone el precio (RN-01).</summary>
-    [RelayCommand]
-    private async Task AgregarAsync()
+    /// <summary>D-110: ventana de cantidad (con báscula por kilo, D-111) y después se agrega el renglón (RF-18).</summary>
+    private async Task PedirCantidadYAgregarAsync(ProductoVentaDto producto)
     {
-        if (ProductoElegido is null)
+        var id = producto.Id;
+        var elegida = await dialogos.MostrarAsync(new CantidadDialogViewModel(
+            ejecutor, producto, cantidad => ejecutor.EjecutarAsync<VentaService, Resultado<EstimacionRenglonDto>>(v => v.EstimarAsync(id, cantidad))));
+        if (elegida is null)
         {
-            ConfirmarProducto();
+            EnfocarProducto?.Invoke(this, EventArgs.Empty);
             return;
         }
 
-        if (!decimal.TryParse(CantidadTexto.Trim(), NumberStyles.Number, Invariante, out var cantidad))
-        {
-            Mensaje = ProductoElegido.Producto.Unidad == UnidadVenta.Kilo
-                ? "Escribe los kilos con punto decimal, por ejemplo 1.250."
-                : "Escribe cuántas piezas, por ejemplo 2.";
-            EnfocarCantidad?.Invoke(this, EventArgs.Empty);
-            return;
-        }
-
-        var productoId = ProductoElegido.Producto.Id;
         await Intentar(async () =>
         {
-            var resultado = await ejecutor.EjecutarAsync<VentaService, Resultado<EstadoVentaDto>>(v => v.AgregarProductoAsync(productoId, cantidad));
+            var resultado = await ejecutor.EjecutarAsync<VentaService, Resultado<EstadoVentaDto>>(v => v.AgregarProductoAsync(id, elegida.Cantidad));
             if (resultado.EsFalla)
             {
                 Mensaje = resultado.MensajeError;
-                EnfocarCantidad?.Invoke(this, EventArgs.Empty);
                 return;
             }
 
+            Mensaje = null;
             Mostrar(resultado.Valor);
             RenglonSeleccionado = Renglones.LastOrDefault();
             LimpiarCaptura();
         });
     }
 
-    private void LimpiarCaptura()
-    {
-        _actualizandoTexto = true;
-        ProductoTexto = string.Empty;
-        _actualizandoTexto = false;
-        Sugerencias.Clear();
-        ProductoElegido = null;
-        CantidadTexto = string.Empty;
-        foreach (var boton in Botones)
-        {
-            boton.Seleccionado = false;
-        }
-
-        EnfocarProducto?.Invoke(this, EventArgs.Empty);
-    }
-
-    /// <summary>Esc en la captura: limpia el producto y la cantidad sin tocar la venta.</summary>
+    /// <summary>Esc en la captura: limpia el código sin tocar la venta.</summary>
     public void Escape()
     {
         Mensaje = null;
         LimpiarCaptura();
     }
-
-    /// <summary>F3 Buscar producto.</summary>
-    [RelayCommand]
-    private void BuscarProducto() => EnfocarProducto?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Supr Quitar renglón (RF-23): antes de cobrar no pide autorización.</summary>
     [RelayCommand]
@@ -434,22 +295,40 @@ public sealed partial class VentasViewModel(IEjecutorServicios ejecutor, IDialog
         });
     }
 
-    /// <summary>D-100: el lector de código de barras agrega 1 pieza; si ya está en la venta, suma 1 a su renglón.</summary>
+    /// <summary>
+    /// D-109 y D-110: código del lector o escrito. Por pieza se agrega 1 (si ya está, suma 1 a su renglón); por kilo
+    /// se abre la ventana de cantidad para pesar.
+    /// </summary>
     public async Task EscanearAsync(string codigo)
     {
+        ProductoVentaDto? porPesar = null;
         await Intentar(async () =>
         {
-            var resultado = await ejecutor.EjecutarAsync<VentaService, Resultado<EstadoVentaDto>>(v => v.AgregarPorCodigoAsync(codigo));
+            var resultado = await ejecutor.EjecutarAsync<VentaService, Resultado<EscaneoVentaDto>>(v => v.AgregarPorCodigoAsync(codigo));
             if (resultado.EsFalla)
             {
                 Mensaje = resultado.MensajeError;
+                CodigoTexto = string.Empty;
                 return;
             }
 
             Mensaje = null;
-            Mostrar(resultado.Valor);
-            LimpiarCaptura();
+            if (resultado.Valor.Estado is { } estado)
+            {
+                Mostrar(estado);
+                RenglonSeleccionado = Renglones.LastOrDefault();
+                LimpiarCaptura();
+                return;
+            }
+
+            porPesar = resultado.Valor.PideCantidad;
         });
+
+        if (porPesar is not null)
+        {
+            CodigoTexto = string.Empty;
+            await PedirCantidadYAgregarAsync(porPesar);
+        }
     }
 
     /// <summary>D-101: botón + del renglón seleccionado (solo por pieza).</summary>
@@ -555,8 +434,7 @@ public sealed partial class VentasViewModel(IEjecutorServicios ejecutor, IDialog
         ElegirForma(Formas[0]);
         LimpiarCaptura();
 
-        // Los botones muestran el precio del nuevo cliente (RN-01).
-        await CargarCatalogoAsync();
+        // La búsqueda (F3) lee los precios del nuevo cliente cada vez que se abre (RN-01).
         await CargarBarraAsync();
     }
 

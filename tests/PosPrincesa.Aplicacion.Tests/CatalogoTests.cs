@@ -166,7 +166,7 @@ public sealed class CatalogoTests : IDisposable
     }
 
     [Fact]
-    public async Task D100_CodigoDeBarras_CualquieraLoAsigna_SoloPorPieza_SinRepetir_YVaALaBitacora()
+    public async Task D109_CodigoDeBarras_CualquieraLoAsigna_KiloOPieza_SinRepetir_YVaALaBitacora()
     {
         int salchicha, chorizo, bistec;
         var sinListas = new Dictionary<int, Dinero?>();
@@ -185,16 +185,16 @@ public sealed class CatalogoTests : IDisposable
             Assert.Null(await op.Catalogo.BuscarPorCodigoAsync("999999"));
 
             Assert.Equal("producto.codigo-repetido", (await op.Catalogo.AsignarCodigoBarrasAsync(chorizo, "7501234567890")).Errores[0].Codigo);
-            Assert.Equal("producto.codigo-barras-kilo", (await op.Catalogo.AsignarCodigoBarrasAsync(bistec, "7509999999999")).Errores[0].Codigo);
+            Assert.True((await op.Catalogo.AsignarCodigoBarrasAsync(bistec, "B1")).EsExito); // D-109: también por kilo y sin largo mínimo.
             Assert.Equal("producto.codigo-barras", (await op.Catalogo.AsignarCodigoBarrasAsync(chorizo, "75 01")).Errores[0].Codigo);
             Assert.True((await op.Catalogo.AsignarCodigoBarrasAsync(chorizo, "7502222222222")).EsExito); // El Cajero sí puede (D-100).
         }
 
         using var leer = _entorno.NuevaOperacion();
         var registros = await leer.Contexto.Bitacora.Where(b => b.Accion == AccionBitacora.CodigoBarras).OrderBy(b => b.Id).ToListAsync();
-        Assert.Equal(2, registros.Count);
-        Assert.Equal("Chorizo 250 g: sin código → 7502222222222", registros[1].Detalle);
-        Assert.Equal(AnaId, registros[1].UsuarioId);
+        Assert.Equal(3, registros.Count);
+        Assert.Equal("Chorizo 250 g: sin código → 7502222222222", registros[2].Detalle);
+        Assert.Equal(AnaId, registros[2].UsuarioId);
         var productos = (await leer.Catalogo.ObtenerAsync()).Productos;
         Assert.Equal("7502222222222", productos.Single(p => p.Id == chorizo).CodigoBarras);
     }

@@ -166,7 +166,7 @@ Resumen para consulta rápida. El documento completo está en `SRS_POS_Carniceri
 | RNF-18 | Portabilidad | Ejecutarse en Windows 10 o superior (supuesto aceptado, PA-11). |
 | RNF-19 | Portabilidad | Funcionar con fluidez en una computadora de gama media-baja; los mínimos de procesador, memoria y almacenamiento se fijarán en la prueba de concepto (E-23). |
 | RNF-20 | Mantenibilidad | Separar presentación, lógica de aplicación, dominio y almacenamiento, de modo que las reglas de precio y de descuento no dependan de las pantallas. |
-| RNF-21 | Mantenibilidad | Aislar la fuente del peso (teclado en la versión 1) detrás de una interfaz reemplazable, para sumar una báscula en una fase posterior sin rehacer la venta. |
+| RNF-21 | Mantenibilidad | Aislar la fuente del peso (teclado en la versión 1) detrás de una interfaz reemplazable, para sumar una báscula en una fase posterior sin rehacer la venta. **Versión 2:** báscula por puerto serie detrás de `IFuentePeso` (D-111). |
 | RNF-22 | Mantenibilidad | Definir los colores como recursos con nombre de rol y las pantallas deberán usar solo esos nombres. |
 | RNF-23 | Datos | Calcular y almacenar los importes con aritmética decimal exacta, sin errores de redondeo por punto flotante. |
 | RNF-24 | Datos | Almacenar las fechas y horas en UTC y mostrarlas en hora local. |

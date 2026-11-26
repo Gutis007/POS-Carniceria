@@ -74,6 +74,18 @@ public sealed class Configuracion : Entidad
 
     /// <summary>D-96: tamaño de la interfaz en porcentaje (ver <see cref="Reglas.EscalaInterfaz"/>).</summary>
     public int EscalaInterfaz { get; set; } = Reglas.EscalaInterfaz.Predeterminada;
+
+    /// <summary>D-111: puerto serie de la báscula (por ejemplo COM3); null = sin báscula, la cantidad se escribe.</summary>
+    public string? BasculaPuerto { get; set; }
+
+    /// <summary>D-111: velocidad del puerto serie de la báscula.</summary>
+    public int BasculaBaudios { get; set; } = 9600;
+
+    /// <summary>
+    /// D-111: lo que se le manda a la báscula para pedir el peso, con \r, \n o \xHH para caracteres especiales;
+    /// vacío si la báscula manda el peso sola, sin que se lo pidan.
+    /// </summary>
+    public string? BasculaComando { get; set; }
 }
 
 public sealed class ContadorFolio : Entidad

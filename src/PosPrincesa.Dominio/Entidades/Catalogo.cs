@@ -59,7 +59,7 @@ public sealed class Producto : Entidad
 
     public bool Activo { get; private set; }
 
-    /// <summary>D-100: solo productos por pieza; la carne y lo demás a granel se capturan a mano.</summary>
+    /// <summary>D-109: opcional, para cualquier producto (por kilo o por pieza).</summary>
     public string? CodigoBarras { get; private set; }
 
     public static Resultado<Producto> Crear(string nombre, int categoriaId, UnidadVenta unidad, Dinero precioNormal, bool favorito = false)
@@ -141,13 +141,6 @@ public sealed class Producto : Entidad
 
     public Resultado CambiarUnidad(UnidadVenta unidad)
     {
-        if (unidad != UnidadVenta.Pieza && CodigoBarras is not null)
-        {
-            return Resultado.Falla(
-                "producto.codigo-barras-kilo",
-                $"{Nombre} tiene código de barras y solo los productos por pieza lo llevan. Quítale el código antes de venderlo por kilo.");
-        }
-
         Unidad = unidad;
         return Resultado.Exito();
     }
@@ -160,13 +153,6 @@ public sealed class Producto : Entidad
         {
             CodigoBarras = null;
             return Resultado.Exito();
-        }
-
-        if (Unidad != UnidadVenta.Pieza)
-        {
-            return Resultado.Falla(
-                "producto.codigo-barras-kilo",
-                $"{Nombre} se vende por kilo. El código de barras es solo para productos por pieza; la carne se captura a mano.");
         }
 
         var valido = ValidadorCodigoBarras.Validar(limpio);

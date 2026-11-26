@@ -35,6 +35,9 @@ public sealed record AjustesNuevos(
 /// <summary>RF-68, RNF-27: un apartado de la ventana "¿Qué datos guarda este programa?".</summary>
 public sealed record ApartadoAyudaDto(string Titulo, IReadOnlyList<string> Puntos);
 
+/// <summary>D-111: tarjeta Báscula de Ajustes.</summary>
+public sealed record BasculaDto(string? Puerto, int Baudios, string? Comando, IReadOnlyList<string> Puertos);
+
 public sealed record EstadoRespaldoDto(DateTime? UltimoAutomaticoLocal, DateTime? UltimoExternoLocal, bool HayDeHoy);
 
 /// <summary>Ventana 12e "Respaldo guardado".</summary>

@@ -131,6 +131,7 @@ public partial class App : Application
         servicios.AddScoped<ReportesService>();
         servicios.AddScoped<RespaldoService>();
         servicios.AddScoped<AjustesService>();
+        servicios.AddScoped<BasculaService>();
         servicios.AddScoped<ConsultaBitacoraService>();
 
         // Interfaz

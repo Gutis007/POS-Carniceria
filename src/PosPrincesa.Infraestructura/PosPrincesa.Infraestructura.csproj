@@ -9,6 +9,7 @@
     <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
     <PackageReference Include="QuestPDF" Version="2026.9.1" />
+    <PackageReference Include="System.IO.Ports" Version="10.0.15" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -31,7 +31,9 @@ public static class ServiciosInfraestructura
         servicios.AddScoped<IRepositorioCatalogo, RepositorioCatalogoEf>();
         servicios.AddScoped<IRepositorioVentas, RepositorioVentasEf>();
         servicios.AddScoped<IRepositorioClientes, RepositorioClientesEf>();
-        servicios.AddSingleton<IFuentePeso, Peso.FuentePesoTeclado>();
+        // D-111: báscula por puerto serie, con el puerto elegido en Ajustes; sin puerto, la cantidad se escribe.
+        servicios.AddSingleton<Peso.IPuertoSerial, Peso.PuertoSerialWindows>();
+        servicios.AddScoped<IFuentePeso, Peso.FuentePesoSerial>();
         // D-84: ESC/POS por la cola de impresión de Windows, con la impresora elegida en Ajustes (D-77).
         servicios.AddSingleton<Impresion.IColaImpresion, Impresion.ColaImpresionWindows>();
         servicios.AddScoped<IImpresoraTickets, Impresion.ImpresoraEscPos>();

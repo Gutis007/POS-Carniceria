@@ -5,41 +5,45 @@ using PosPrincesa.Dominio.Valores;
 
 namespace PosPrincesa.Dominio.Tests;
 
-/// <summary>D-100: código de barras solo en productos por pieza.</summary>
+/// <summary>D-109: código de barras opcional en cualquier producto, de 1 a 48 caracteres y sin espacios.</summary>
 public class CodigoBarrasTests
 {
-    private static Producto Salchicha() => Producto.Crear("Salchicha pavo 500 g", 1, UnidadVenta.Pieza, Dinero.Pesos(45m)).Valor;
-
     [Theory]
     [InlineData("7501234567890", true)]
     [InlineData("ABC-123", true)]
-    [InlineData("123", false)]
+    [InlineData("7", true)]
     [InlineData("75 01", false)]
     [InlineData("75012ñ", false)]
-    public void D100_Validar_DeCuatroA48SinEspacios(string codigo, bool valido)
+    public void D109_Validar_De1A48SinEspacios(string codigo, bool valido)
     {
         Assert.Equal(valido, ValidadorCodigoBarras.Validar(codigo).EsExito);
     }
 
     [Fact]
-    public void D100_SoloPorPieza_YSeQuitaConVacio()
+    public void D109_Validar_MasDe48_NoSirve()
     {
-        var bistec = Producto.Crear("Bistec", 1, UnidadVenta.Kilo, Dinero.Pesos(185m)).Valor;
-        Assert.True(bistec.AsignarCodigoBarras("7501234567890").EsFalla);
+        Assert.True(ValidadorCodigoBarras.Validar(new string('1', 48)).EsExito);
+        Assert.True(ValidadorCodigoBarras.Validar(new string('1', 49)).EsFalla);
+    }
 
-        var salchicha = Salchicha();
-        Assert.True(salchicha.AsignarCodigoBarras(" 7501234567890 ").EsExito);
-        Assert.Equal("7501234567890", salchicha.CodigoBarras);
-        Assert.True(salchicha.AsignarCodigoBarras("  ").EsExito);
-        Assert.Null(salchicha.CodigoBarras);
+    [Theory]
+    [InlineData(UnidadVenta.Kilo)]
+    [InlineData(UnidadVenta.Pieza)]
+    public void D109_CualquierUnidad_YSeQuitaConVacio(UnidadVenta unidad)
+    {
+        var producto = Producto.Crear("Producto", 1, unidad, Dinero.Pesos(45m)).Valor;
+        Assert.True(producto.AsignarCodigoBarras(" 7501234567890 ").EsExito);
+        Assert.Equal("7501234567890", producto.CodigoBarras);
+        Assert.True(producto.AsignarCodigoBarras("  ").EsExito);
+        Assert.Null(producto.CodigoBarras);
     }
 
     [Fact]
-    public void D100_ConCodigo_NoPasaAKilo()
+    public void D109_ConCodigo_SiPuedeCambiarDeUnidad()
     {
-        var salchicha = Salchicha();
+        var salchicha = Producto.Crear("Salchicha pavo 500 g", 1, UnidadVenta.Pieza, Dinero.Pesos(45m)).Valor;
         salchicha.AsignarCodigoBarras("7501234567890");
-        Assert.Equal("producto.codigo-barras-kilo", salchicha.CambiarUnidad(UnidadVenta.Kilo).Errores[0].Codigo);
-        Assert.Equal(UnidadVenta.Pieza, salchicha.Unidad);
+        Assert.True(salchicha.CambiarUnidad(UnidadVenta.Kilo).EsExito);
+        Assert.Equal("7501234567890", salchicha.CodigoBarras);
     }
 }

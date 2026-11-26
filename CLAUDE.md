@@ -15,6 +15,7 @@ Aplicación de escritorio para Windows que funciona sin internet. Es un punto de
 
 **No** controla inventario ni factura (CFDI). Ver la sección 14.
 
+- **Versión 2** (desde el 2026-11-26, rama `2.0`, D-112): agrega la báscula por puerto serie, el código de barras para cualquier producto y la nueva captura de Ventas (código, búsqueda y ventana de cantidad).
 - Idioma del proyecto: **español** (código, interfaz, comentarios, commits y documentación).
 - Autor: Enrique Xavier Marin Feliciano. Es un proyecto personal.
 
@@ -48,7 +49,8 @@ Si encuentras una contradicción entre fuentes, **no la resuelvas en silencio**.
 | Pruebas | **xUnit** | Sin bibliotecas de aserciones de pago |
 | Exportar a Excel | ClosedXML 0.105.1 (Infraestructura) | Licencia MIT verificada (D-80); sin llamadas de red. No subir SixLabors.Fonts a 2.x |
 | Exportar a PDF | QuestPDF 2026.9.1 (Infraestructura) | Licencia Community verificada (D-62): negocio con ingresos menores a USD 1 M; sin llamadas de red |
-| Lector de código de barras | USB en modo teclado, sin biblioteca (`DetectorEscaner`, D-100) | Solo productos por pieza; solo en Ventas y Catálogo |
+| Lector de código de barras | USB en modo teclado, sin biblioteca (`DetectorEscaner`, D-100) | Cualquier producto (D-109); en Ventas, Pedidos y Catálogo |
+| Báscula | Puerto serie con su propio protocolo, `System.IO.Ports` 10.0.15 (Infraestructura) | Licencia MIT; sin llamadas de red. Puerto, velocidad y comando en Ajustes (D-111) |
 | Impresión de ticket | Detrás de `IImpresoraTickets` | Impresora térmica USB con ESC/POS (D-71), **sin biblioteca**: comandos propios por la cola de Windows en modo RAW (D-84) |
 | Fuente | Atkinson Hyperlegible, incluida con la app | SIL OFL 1.1, verificada (D-10); `Recursos/Fuentes/OFL.txt` |
 
@@ -112,7 +114,7 @@ src/
     Impresion/                  implementación de IImpresoraTickets
     Respaldo/
     Exportacion/
-    Peso/                       FuentePesoTeclado (v1)
+    Peso/                       FuentePesoSerial, InterpreteBascula y PuertoSerialWindows (v2, D-111)
   PosPrincesa.App/              ← WPF; depende de Aplicacion (e Infraestructura solo para DI)
     App.xaml(.cs)               arranque, contenedor DI, tema
     Recursos/                   Tokens.xaml, Estilos.xaml, Fuentes/, Iconos/
@@ -136,7 +138,7 @@ tests/
 - **App (WPF)** no contiene reglas de negocio: los ViewModels llaman servicios de Aplicación.
 - Los ViewModels nunca calculan precios, descuentos, saldos ni el efectivo esperado (RNF de capas).
 - La fecha y hora actuales se obtienen siempre de `IReloj`, nunca de `DateTime.Now` en el dominio. Así las pruebas controlan el tiempo.
-- La cantidad (peso) se obtiene de `IFuentePeso`. En la v1 se implementa con el teclado; después se sumará una báscula sin rehacer la venta.
+- La cantidad (peso) se obtiene de `IFuentePeso`. En la versión 2 es una báscula por puerto serie (D-111); sin báscula configurada, la cantidad se escribe.
 
 ---
 
@@ -243,7 +245,8 @@ Se validan en la capa de **Aplicación**, no solo ocultando botones (RNF de perm
 | Gastos recurrentes (crearlos y pagarlos, D-74), categorías de gasto (D-75), retiros y otros ingresos | Sí | No |
 | Descuento mayor que el límite, cancelar venta cobrada, cancelar venta sin cobrar con productos (D-50), precio manual, crédito sobre el límite | Con su PIN | Requiere el PIN del Dueño |
 | Catálogo, categorías, tipos de cliente y precios | Sí | Solo consulta |
-| Asignar, cambiar o quitar el código de barras de un producto por pieza (D-100) | Sí | Sí |
+| Asignar, cambiar o quitar el código de barras de un producto (D-100, D-109) | Sí | Sí |
+| Configurar y probar la báscula (D-111) | Sí | No (sí pesa al vender) |
 | Reportes, bitácora, ajustes, usuarios, respaldo y restauración | Sí | No |
 | Ver turnos anteriores | Sí | No |
 
@@ -264,8 +267,9 @@ Implementa un único `BitacoraService.Registrar(...)`, llamado desde los servici
 - **Distribución:** menú superior fijo en este orden: Inicio, Ventas, Clientes, Gastos, Corte, Reportes, Catálogo, Ajustes. A la derecha va el usuario y el turno.
 - **Inicio** muestra solo dos listas y el buscador. Las estadísticas van **únicamente** en Reportes.
 - **Ventas:**
-  - Campos Producto y Cantidad, con unidad kg o pza.
-  - Pestañas por categoría con botones grandes; Favoritos va primero.
+  - Campo **Código de barras** y botón **[Buscar producto…]** (F3) (D-110). Escanear un producto por pieza agrega 1; uno por kilo abre la ventana de cantidad.
+  - La búsqueda es una ventana con las pestañas por categoría (★ Favoritos primero) y tres columnas: nombre, categoría y precio del cliente de la venta (RN-01).
+  - Al elegir un producto se abre la **ventana de cantidad** con el importe estimado; por kilo toma el peso de la báscula (D-111).
   - Tabla de renglones.
   - Panel derecho con cliente y lista de precios, totales, forma de pago, Cobrar y Cancelar venta.
 - **Teclado primero:** se debe poder registrar una venta de 3 renglones sin ratón. Atajos visibles: F1 Nueva venta, F2 Cliente, F3 Buscar producto, F4 Buscar (Inicio), F5 Descuento, F9 Tickets del turno (reimprimir o cancelar una venta cobrada, D-55), F12 Cobrar, Supr Quitar renglón, + y − una pieza más o menos en el renglón elegido (D-101), Enter Agregar o Confirmar (sobre un renglón de la tabla: corregirlo, D-54), Esc Cancelar o Volver. Cada atajo tiene además un botón equivalente.
@@ -370,10 +374,9 @@ Termina y prueba cada paso antes de pasar al siguiente.
 
 ---
 
-## 14. Fuera de alcance de la versión 1
+## 14. Fuera de alcance de la versión 1 (la versión 2 agrega la báscula)
 
 - inventario y existencias;
-- báscula conectada (solo dejar lista la interfaz `IFuentePeso`);
 - facturación CFDI;
 - app móvil y consulta remota;
 - nube o sincronización;

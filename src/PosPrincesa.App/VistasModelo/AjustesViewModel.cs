@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PosPrincesa.App.Navegacion;
 using PosPrincesa.Aplicacion.Dtos;
+using PosPrincesa.Aplicacion.Puertos;
 using PosPrincesa.Aplicacion.Servicios;
 using PosPrincesa.Dominio.Enumeraciones;
 using PosPrincesa.Dominio.Errores;
@@ -68,6 +69,82 @@ public sealed partial class AjustesViewModel(
     private int? _anchoPapel;
     private bool _cargandoEscala;
 
+    // ============ Báscula (D-111) ============
+
+    private const string SinBascula = "Sin báscula";
+
+    public ObservableCollection<string> BasculaPuertos { get; } = [SinBascula];
+
+    public IReadOnlyList<int> BasculaVelocidades { get; } = BasculaService.Velocidades;
+
+    [ObservableProperty] private string _basculaPuerto = SinBascula;
+    [ObservableProperty] private int _basculaVelocidad = 9600;
+    [ObservableProperty] private string _basculaComando = string.Empty;
+    [ObservableProperty] private string? _textoPruebaBascula;
+
+    private async Task CargarBasculaAsync()
+    {
+        var bascula = await ejecutor.EjecutarAsync<BasculaService, Resultado<BasculaDto>>(b => b.PantallaAsync());
+        if (bascula.EsFalla)
+        {
+            return;
+        }
+
+        var b = bascula.Valor;
+        LlenarPuertos(b.Puertos, b.Puerto);
+        BasculaPuerto = b.Puerto ?? SinBascula;
+        BasculaVelocidad = b.Baudios;
+        BasculaComando = b.Comando ?? string.Empty;
+    }
+
+    private void LlenarPuertos(IReadOnlyList<string> puertos, string? guardado)
+    {
+        var elegido = BasculaPuerto;
+        BasculaPuertos.Clear();
+        BasculaPuertos.Add(SinBascula);
+        foreach (var puerto in puertos.Append(guardado).Append(elegido).OfType<string>().Where(p => p != SinBascula).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            BasculaPuertos.Add(puerto);
+        }
+
+        BasculaPuerto = BasculaPuertos.Contains(elegido) ? elegido : SinBascula;
+    }
+
+    private string? PuertoElegido => BasculaPuerto == SinBascula ? null : BasculaPuerto;
+
+    [RelayCommand]
+    private async Task BuscarPuertosAsync()
+    {
+        var bascula = await ejecutor.EjecutarAsync<BasculaService, Resultado<BasculaDto>>(b => b.PantallaAsync());
+        if (bascula.EsExito)
+        {
+            LlenarPuertos(bascula.Valor.Puertos, null);
+            TextoPruebaBascula = bascula.Valor.Puertos.Count == 0
+                ? "Windows no ve ningún puerto serie. Conecta la báscula (o su adaptador USB-serie) y vuelve a buscar."
+                : $"Puertos encontrados: {string.Join(", ", bascula.Valor.Puertos)}.";
+        }
+    }
+
+    [RelayCommand]
+    private async Task GuardarBasculaAsync()
+    {
+        var (puerto, velocidad, comando) = (PuertoElegido, BasculaVelocidad, BasculaComando);
+        var guardado = await ejecutor.EjecutarAsync<BasculaService, Resultado>(b => b.GuardarAsync(puerto, velocidad, comando));
+        Mensaje = guardado.EsFalla ? guardado.MensajeError : null;
+        Aviso = guardado.EsExito ? (puerto is null ? "Sin báscula: los kilos se escriben al vender." : $"Báscula guardada en {puerto}.") : null;
+    }
+
+    [RelayCommand]
+    private async Task ProbarBasculaAsync()
+    {
+        var (puerto, velocidad, comando) = (PuertoElegido, BasculaVelocidad, BasculaComando);
+        TextoPruebaBascula = "Pesando…";
+        var prueba = await ejecutor.EjecutarAsync<BasculaService, Resultado<LecturaPeso>>(b => b.ProbarAsync(puerto, velocidad, comando));
+        TextoPruebaBascula = prueba.EsFalla ? prueba.MensajeError
+            : prueba.Valor.Kilos is { } kilos ? $"La báscula marca {kilos:0.000} kg{(prueba.Valor.Estable ? " ✓" : " (todavía se mueve)")}. Si está bien, guárdala."
+            : prueba.Valor.Problema;
+    }
+
     /// <summary>D-96 y D-108: tamaños que puede elegir el Dueño; solo los que caben en este monitor.</summary>
     public IReadOnlyList<int> OpcionesEscala { get; } = EscalaPantalla.OpcionesQueCaben();
 
@@ -107,6 +184,7 @@ public sealed partial class AjustesViewModel(
             }
 
             MostrarRespaldo(a.Respaldo);
+            await CargarBasculaAsync();
         }
         catch (Exception error)
         {

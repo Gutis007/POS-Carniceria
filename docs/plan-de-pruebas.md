@@ -2,7 +2,7 @@
 
 | Dato | Valor |
 |---|---|
-| Versión del documento | 1.1 |
+| Versión del documento | 1.2 (versión 2 del sistema) |
 | Fecha | 2026-11-25 |
 | Autor | Enrique Xavier Marin Feliciano |
 | Producto | POS Carnicería Princesa (WPF, .NET 10, SQLite) |
@@ -29,9 +29,9 @@ app móvil, nube, varias cajas, lealtad, venta en espera y contabilidad completa
 
 | Nivel | Qué cubre | Cómo | Proyecto |
 |---|---|---|---|
-| Unitarias del dominio | Reglas de negocio, tipos de valor (Dinero, Cantidad, Folio, Porcentaje), entidades | xUnit, sin base de datos; reloj falso (`IReloj`) | `tests/PosPrincesa.Dominio.Tests` (165) |
-| Integración de servicios | Casos de uso de Aplicación con permisos, bitácora, folios y transacciones | xUnit con SQLite en memoria; sin mocks del DbContext (CLAUDE.md §11) | `tests/PosPrincesa.Aplicacion.Tests` (121) |
-| Integración de infraestructura | Persistencia, migraciones, semilla, respaldo, ticket ESC/POS y contraste de colores (RNF-09) | xUnit con SQLite en memoria o archivos temporales; los colores se leen de `Tokens.xaml` | `tests/PosPrincesa.Infraestructura.Tests` (53) |
+| Unitarias del dominio | Reglas de negocio, tipos de valor (Dinero, Cantidad, Folio, Porcentaje), entidades | xUnit, sin base de datos; reloj falso (`IReloj`) | `tests/PosPrincesa.Dominio.Tests` (177) |
+| Integración de servicios | Casos de uso de Aplicación con permisos, bitácora, folios y transacciones | xUnit con SQLite en memoria; sin mocks del DbContext (CLAUDE.md §11) | `tests/PosPrincesa.Aplicacion.Tests` (127) |
+| Integración de infraestructura | Persistencia, migraciones, semilla, respaldo, ticket ESC/POS y contraste de colores (RNF-09) | xUnit con SQLite en memoria o archivos temporales; los colores se leen de `Tokens.xaml` | `tests/PosPrincesa.Infraestructura.Tests` (67) |
 | Arquitectura | Que cada capa no dependa de lo prohibido (RNF-20) | Pruebas de referencias entre ensamblados | `ReglasDeCapasTests` en los tres proyectos |
 | Sistema (manual) | Pantallas, teclado, textos y estados | Lista de revisión de la sección 7, en la App con datos de prueba | — |
 | Rendimiento | Arranque, respuesta y volumen | `herramientas/medir.ps1` con datos de `PosPrincesa.Medicion` | `docs/prueba-de-concepto.md` |
@@ -66,7 +66,7 @@ cambian junto con la regla cuando el usuario la confirme.
 | SDK | .NET SDK 11.0.100, compilando para `net10.0` y `net10.0-windows` |
 | Base de datos de prueba | SQLite en memoria (automáticas) y carpetas creadas con `PosPrincesa.Medicion` (manuales) |
 | Usuarios de prueba | Don Chuy (Dueño, PIN 1234), Ana (Cajera, 1111), Luis (Cajero, 2222), solo en datos generados |
-| Hardware real | Impresora térmica (Q-34) y lector de código de barras (Q-40) **no disponibles** todavía |
+| Hardware real | Impresora térmica (Q-34), lector de código de barras (Q-40) y báscula por puerto serie (Q-41) **no disponibles** todavía |
 
 Los datos de prueba nunca se cargan en la carpeta real del negocio: `PosPrincesa.Medicion` se niega a escribir
 donde ya hay `datos.db`, y la App los abre con `--carpetaDatos`.
@@ -107,6 +107,11 @@ fecha, en el reporte de la sección 10.
 | M-10 | Las pestañas de categoría de Ventas muestran Favoritos primero | RF-09 |
 | M-11 | Con un cliente en la venta aparece "Repetir última compra" y carga sus renglones con los precios de hoy | RF-15, D-102 |
 | M-12 | "¿Qué datos guarda?" se abre desde el inicio de sesión y desde Ajustes y muestra las carpetas reales | RF-68, RNF-27, D-103 |
+| M-13 | Ventas: escanear (o escribir el código y Enter) un producto por pieza agrega 1; uno por kilo abre la ventana de cantidad | D-109, D-110 |
+| M-14 | F3 abre la búsqueda con pestañas (★ Favoritos primero) y columnas nombre, categoría y precio del cliente; flechas, Enter y Esc funcionan | D-110, RNF-11 |
+| M-15 | La ventana de cantidad muestra el importe estimado; por kilo toma el peso de la báscula y F2 pesa otra vez; sin báscula avisa que se escriben los kilos | D-110, D-111 |
+| M-16 | Pedidos: el mismo flujo de código, búsqueda y cantidad, con los precios del cliente del pedido | D-110 |
+| M-17 | Ajustes → Báscula: puertos, velocidad, comando, Probar y Guardar (solo el dueño) | D-111 |
 
 ## 8. Cómo se ejecutan
 
@@ -147,18 +152,17 @@ Cobertura:
 | Grupo | Total | Directa | Indirecta | Manual o medición | Sin verificar |
 |---|---|---|---|---|---|
 | Funcionales (RF) | 68 | 35 | 26 | 7 | 0 |
-| No funcionales (RNF) | 27 | 4 | 9 | 11 | 3 |
+| No funcionales (RNF) | 27 | 4 | 10 | 10 | 3 |
 | Reglas de negocio (RN) | 22 | 22 | 0 | 0 | 0 |
 | Provisionales (P) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **127** | **71** | **35** | **18** | **3** |
+| **Total** | **127** | **71** | **36** | **17** | **3** |
 
 ### 9.2 Decisiones con prueba propia
 
-Además de los requisitos, 34 decisiones y preguntas resueltas tienen pruebas con su identificador en el nombre:
-D-11, D-18, D-20, D-21, D-30, D-33, D-37, D-38, D-40, D-43, D-44, D-45, D-50, D-51, D-53, D-55, D-57, D-61, D-62,
-D-70, D-72, D-75, D-77, D-84, D-86, D-87, D-90, D-92, D-96, D-99, D-100, D-101, Q-09 y Q-39.
+Además de los requisitos, 38 decisiones y preguntas resueltas tienen pruebas con su identificador en el nombre:
+D-11, D-18, D-20, D-21, D-30, D-33, D-37, D-38, D-40, D-43, D-44, D-45, D-50, D-51, D-53, D-55, D-57, D-61, D-62, D-70, D-72, D-75, D-77, D-84, D-86, D-87, D-90, D-92, D-96, D-99, D-100, D-101, D-108, D-109, D-110, D-111, Q-09 y Q-39.
 
-Otras 59 pruebas no llevan identificador en el nombre: verifican piezas de apoyo, por ejemplo `Dinero`,
+Otras 66 pruebas no llevan identificador en el nombre: verifican piezas de apoyo, por ejemplo `Dinero`,
 `Cantidad`, el lector de montos, la persistencia o las pantallas del prototipo (`Pantalla04c_…`). Las que respaldan
 un requisito aparecen en la matriz como cobertura indirecta.
 
@@ -254,7 +258,7 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | RNF-18 | Ejecutarse en Windows 10 o superior (supuesto aceptado, PA-11). | — | Manual o medición | Probada en Windows 11; Windows 10 sin probar |
 | RNF-19 | Funcionar con fluidez en una computadora de gama media-baja; los mínimos de procesador, memo… | — | Manual o medición | Medición con herramientas/medir.ps1; falta el equipo real |
 | RNF-20 | Separar presentación, lógica de aplicación, dominio y almacenamiento, de modo que las reglas… | — | Indirecta | ReglasDeCapasTests.* (3 pruebas, una por capa) |
-| RNF-21 | Aislar la fuente del peso (teclado en la versión 1) detrás de una interfaz reemplazable, par… | — | Manual o medición | Inspección de código: IFuentePeso |
+| RNF-21 | Aislar la fuente del peso (teclado en la versión 1) detrás de una interfaz reemplazable, par… | — | Indirecta | D111_* (BasculaTests y BasculaSerialTests: báscula serie detrás de IFuentePeso), Sin báscula real (Q-41) |
 | RNF-22 | Definir los colores como recursos con nombre de rol y las pantallas deberán usar solo esos n… | — | Manual o medición | Inspección de código: Tokens.xaml |
 | RNF-23 | Calcular y almacenar los importes con aritmética decimal exacta, sin errores de redondeo por… | — | Indirecta | Dinero_*, Cantidad_* y RN02_* (redondeo comercial con decimal) |
 | RNF-24 | Almacenar las fechas y horas en UTC y mostrarlas en hora local. | — | Indirecta | `RelojSistema_ConvierteAHoraDelCentroDeMexico`, `Registrar_TomaLaFechaDelRelojYElUsuarioDeLaSesion` |
@@ -298,15 +302,16 @@ un requisito aparecen en la matriz como cobertura indirecta.
 
 | Dato | Valor |
 |---|---|
-| Fecha | 2026-11-25 12:05 |
+| Fecha | 2026-11-26 |
 | Versión probada | Copia de trabajo del 2026-11-25 (la carpeta no está bajo control de versiones) |
 | Comando | `dotnet test` |
-| Resultado | **339 de 339 correctas**, 0 fallidas, 0 omitidas |
+| Resultado | **371 de 371 correctas**, 0 fallidas, 0 omitidas |
 
 | Fecha | Dominio | Aplicación | Infraestructura | Total | Resultado | Cambio |
 |---|---|---|---|---|---|---|
 | 2026-11-25 11:23 | 165 | 118 | 25 | 308 | Todas correctas | Primera versión del plan |
 | 2026-11-25 12:05 | 165 | 121 | 53 | 339 | Todas correctas | Brechas RF-15, RF-47, RF-68, RNF-27 y RNF-09 |
+| 2026-11-26 | 177 | 127 | 67 | 371 | Todas correctas | Versión 2: código de barras para todo producto (D-109), captura nueva (D-110) y báscula serie (D-111) |
 
 **Revisión manual (sección 7):**
 
@@ -315,6 +320,7 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | 2026-11-23 a 2026-11-25 | M-03, M-08, M-09 | Asistente, durante el desarrollo | Cumple |
 | 2026-11-25 | M-11 Repetir última compra | Usuario (Enrique), con datos de prueba | Cumple |
 | 2026-11-25 | M-12 ¿Qué datos guarda? | Usuario (Enrique), con datos de prueba | Cumple |
+| 2026-11-26 | M-14 búsqueda (F3, pestañas, 3 columnas, Enter) y M-15 sin báscula (aviso, importe estimado, Enter agrega) | Asistente, con datos de prueba | Cumple |
 
 Pendientes de registrar: M-01, M-02, M-04, M-05, M-06, M-07 y M-10.
 
@@ -356,8 +362,8 @@ Cada ejecución nueva se agrega aquí como una fila más, con su fecha, sin borr
 | RNF-09 | 28 pruebas de contraste con la fórmula de WCAG 2.x que leen `Tokens.xaml` (`ContrasteTests`). Encontraron un caso: el texto gris secundario sobre amarillo da 4.49:1, menos de 4.5:1. Estaba en el encabezado de la tabla del Catálogo y se cambió a texto negro. Falta medir el texto encima del logo de fondo, que depende de la imagen de cada negocio |
 
 **Riesgos que las pruebas actuales no cubren:**
-- **Hardware real:** el ticket, el cajón (Q-34) y el lector de código de barras (Q-40) solo se probaron sin el
-  equipo físico.
+- **Hardware real:** el ticket, el cajón (Q-34), el lector de código de barras (Q-40) y la báscula por puerto serie
+  (Q-41) solo se probaron sin el equipo físico. El protocolo de la báscula se supuso con el formato más común.
 - **Reglas sin validar en campo:** el SRS v1.3 no se ha revisado con el carnicero real; las reglas P-01 a P-10 y
   Q-39 siguen provisionales y sus pruebas cambiarán con ellas.
 - **Seguridad:** la auditoría de seguridad que está en curso dejó hallazgos por validar, entre ellos el descuento

@@ -80,9 +80,9 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <!-- D-100: solo productos por pieza; con el cursor aquí se puede escanear. -->
+                    <!-- D-109: opcional, por kilo o por pieza; con el cursor aquí se puede escanear. -->
                     <StackPanel Width="310" HorizontalAlignment="Left" Margin="0,6,0,8">
-                        <TextBlock Text="Código de barras (solo por pieza)" Style="{StaticResource Etiqueta}" FontSize="16" />
+                        <TextBlock Text="Código de barras (opcional)" Style="{StaticResource Etiqueta}" FontSize="16" />
                         <TextBox Style="{StaticResource CampoBase}" Height="50" Margin="0,6,0,0"
                                  Text="{Binding CodigoBarras, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Código de barras" />
                     </StackPanel>

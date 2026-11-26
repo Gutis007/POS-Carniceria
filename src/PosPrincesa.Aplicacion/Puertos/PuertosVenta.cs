@@ -111,13 +111,30 @@ public interface IRepositorioCuentas
 }
 
 /// <summary>
-/// Cantidad del producto (RNF-21). En la v1 se escribe con el teclado; después se podrá leer de una
-/// báscula sin rehacer la venta (CLAUDE.md, sección 14: la báscula queda fuera de la v1).
+/// D-111: una lectura de la báscula. <see cref="HayBascula"/> es falso si no se ha elegido puerto en Ajustes (la
+/// cantidad se escribe a mano). <see cref="Problema"/> explica en lenguaje cotidiano por qué no hay peso.
+/// </summary>
+public sealed record LecturaPeso(bool HayBascula, decimal? Kilos, bool Estable, string? Problema)
+{
+    public static LecturaPeso SinBascula { get; } = new(false, null, false, null);
+
+    public static LecturaPeso ConProblema(string problema) => new(true, null, false, problema);
+}
+
+/// <summary>
+/// Cantidad del producto (RNF-21). Versión 2 (D-108): báscula por puerto serie con su propio protocolo, configurable
+/// en Ajustes (puerto, velocidad y comando para pedir el peso). Sin báscula, la cantidad se escribe a mano.
 /// </summary>
 public interface IFuentePeso
 {
-    /// <summary>Peso leído en kilos, o null si la cantidad se captura a mano.</summary>
-    Task<decimal?> LeerKilosAsync(CancellationToken cancelacion = default);
+    /// <summary>Pesa con la báscula configurada en Ajustes.</summary>
+    Task<LecturaPeso> LeerAsync(CancellationToken cancelacion = default);
+
+    /// <summary>"Probar báscula" de Ajustes, con valores que todavía no se guardan.</summary>
+    Task<LecturaPeso> ProbarAsync(string puerto, int baudios, string? comando, CancellationToken cancelacion = default);
+
+    /// <summary>Puertos serie (COM) que Windows ve en este momento.</summary>
+    IReadOnlyList<string> PuertosDisponibles();
 }
 
 public sealed record TicketRenglon(string Producto, Cantidad Cantidad, Dinero PrecioUnitario, Dinero Importe);

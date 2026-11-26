@@ -15,16 +15,14 @@ public partial class VentasView : UserControl
             if (e.OldValue is VentasViewModel anterior)
             {
                 anterior.EnfocarProducto -= EnfocarProducto;
-                anterior.EnfocarCantidad -= EnfocarCantidad;
             }
 
             if (e.NewValue is VentasViewModel nuevo)
             {
                 nuevo.EnfocarProducto += EnfocarProducto;
-                nuevo.EnfocarCantidad += EnfocarCantidad;
             }
         };
-        Loaded += (_, _) => Foco.Enfocar(CampoProducto);
+        Loaded += (_, _) => Foco.Enfocar(CampoCodigo);
     }
 
     private VentasViewModel? Vm => DataContext as VentasViewModel;
@@ -32,9 +30,7 @@ public partial class VentasView : UserControl
     private bool EnTabla(object origen) =>
         ReferenceEquals(origen, Tabla) || (origen is ListBoxItem item && ItemsControl.ItemsControlFromItemContainer(item) == Tabla);
 
-    private void EnfocarProducto(object? sender, EventArgs e) => Foco.Enfocar(CampoProducto);
-
-    private void EnfocarCantidad(object? sender, EventArgs e) => Foco.Enfocar(CampoCantidad);
+    private void EnfocarProducto(object? sender, EventArgs e) => Foco.Enfocar(CampoCodigo);
 
     // Teclado primero (CLAUDE.md, sección 9): una venta de 3 renglones se registra sin ratón.
     private void AlPresionarTecla(object sender, KeyEventArgs e)
@@ -44,8 +40,7 @@ public partial class VentasView : UserControl
             return;
         }
 
-        var enProducto = ReferenceEquals(e.OriginalSource, CampoProducto);
-        var enCantidad = ReferenceEquals(e.OriginalSource, CampoCantidad);
+        var enCodigo = ReferenceEquals(e.OriginalSource, CampoCodigo);
         ICommand? comando = e.Key switch
         {
             Key.F1 => vm.NuevaVentaCommand,
@@ -81,15 +76,11 @@ public partial class VentasView : UserControl
                 e.Handled = true;
                 break;
 
-            case Key.Enter when enProducto:
-                vm.ConfirmarProducto();
-                e.Handled = true;
-                break;
-
-            case Key.Enter when enCantidad:
-                if (vm.AgregarCommand.CanExecute(null))
+            // D-110: Enter en "Código de barras" busca el código; vacío abre la búsqueda.
+            case Key.Enter when enCodigo:
+                if (vm.ConfirmarCodigoCommand.CanExecute(null))
                 {
-                    vm.AgregarCommand.Execute(null);
+                    vm.ConfirmarCodigoCommand.Execute(null);
                 }
 
                 e.Handled = true;
@@ -106,23 +97,13 @@ public partial class VentasView : UserControl
                 break;
 
             case Key.Enter:
-                Foco.Enfocar(CampoProducto);
+                Foco.Enfocar(CampoCodigo);
                 e.Handled = true;
                 break;
 
-            // Sin sugerencias, la flecha abajo pasa del campo Producto a la tabla de renglones.
-            case Key.Down when enProducto && vm.Sugerencias.Count == 0 && vm.Renglones.Count > 0:
+            // La flecha abajo pasa del código a la tabla de renglones.
+            case Key.Down when enCodigo && vm.Renglones.Count > 0:
                 Foco.Enfocar(Tabla);
-                e.Handled = true;
-                break;
-
-            case Key.Down when enProducto && vm.Sugerencias.Count > 0:
-                vm.MoverSugerencia(1);
-                e.Handled = true;
-                break;
-
-            case Key.Up when enProducto && vm.Sugerencias.Count > 0:
-                vm.MoverSugerencia(-1);
                 e.Handled = true;
                 break;
 
