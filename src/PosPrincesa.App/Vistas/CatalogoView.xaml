@@ -1,0 +1,308 @@
+﻿<UserControl x:Class="PosPrincesa.App.Vistas.CatalogoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PosPrincesa.App.VistasModelo"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:CatalogoViewModel}"
+             x:Name="Raiz">
+    <!-- Pantalla 11 Catálogo (nodo 2:16). Precios por tipo de cliente calculados por CatalogoService (RN-01). -->
+    <UserControl.Resources>
+        <!--
+            Anchos proporcionales compartidos entre el encabezado y las filas: la tabla ocupa todo el ancho
+            disponible y se reacomoda sola al cambiar el tamaño de la ventana, la pantalla completa (F11) o la
+            escala de Ajustes (D-96). Cada tipo de cliente mide lo mismo que el precio normal (CuentaAEstrellas).
+        -->
+        <GridLength x:Key="ColProducto">2.4*</GridLength>
+        <GridLength x:Key="ColUnidad">0.7*</GridLength>
+        <GridLength x:Key="ColPrecio">1*</GridLength>
+        <GridLength x:Key="ColFavorito">0.8*</GridLength>
+        <GridLength x:Key="ColEstado">1*</GridLength>
+        <GridLength x:Key="ColEditar">84</GridLength>
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="860*" />
+            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="372*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Encabezado -->
+        <DockPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,12" LastChildFill="False">
+            <TextBlock DockPanel.Dock="Left" Text="Catálogo" Style="{StaticResource TituloSeccion}" VerticalAlignment="Center" />
+            <TextBlock DockPanel.Dock="Left" Text="{Binding Subtitulo}" Style="{StaticResource TextoAyuda}" FontSize="16"
+                       VerticalAlignment="Center" Margin="20,4,0,0" />
+            <!-- La lista de precios se imprime en la impresora de tickets (D-76); se activa con la impresión, en el paso 11. -->
+            <Button DockPanel.Dock="Right" Style="{StaticResource BotonContorno}" Height="52" Margin="10,0,0,0"
+                    Content="Imprimir lista de precios" IsEnabled="False" ToolTipService.ShowOnDisabled="True"
+                    ToolTip="Pendiente: falta decidir cómo se imprimirá." />
+            <Button DockPanel.Dock="Right" Style="{StaticResource BotonContorno}" Height="52" Margin="10,0,0,0"
+                    Content="Ajustar precios (%)" Command="{Binding AjustarPreciosCommand}"
+                    Visibility="{Binding PuedeEditar, Converter={StaticResource BoolAVisibilidad}}" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource BotonResalte}" Height="52"
+                    Content="+ Nuevo producto" Command="{Binding NuevoProductoCommand}"
+                    Visibility="{Binding PuedeEditar, Converter={StaticResource BoolAVisibilidad}}" />
+        </DockPanel>
+
+        <!-- Columna izquierda: filtros y tabla -->
+        <DockPanel Grid.Row="1" Grid.Column="0">
+            <Border DockPanel.Dock="Top" Style="{StaticResource Tarjeta}" Padding="7" Margin="0,0,0,12">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BotonContorno}" FontSize="15" Content="Editar categorías"
+                            Command="{Binding EditarCategoriasCommand}"
+                            Visibility="{Binding PuedeEditar, Converter={StaticResource BoolAVisibilidad}}" />
+                    <ItemsControl ItemsSource="{Binding Filtros}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                                <Button Style="{StaticResource BotonChip}" Content="{Binding Texto}"
+                                        Command="{Binding DataContext.FiltrarCommand, ElementName=Raiz}" CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+            </Border>
+
+            <TextBlock DockPanel.Dock="Top" Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,0,0,8"
+                       Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+
+            <Border Style="{StaticResource Tarjeta}" Padding="0">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Style="{StaticResource EncabezadoTarjeta}">
+                        <TextBlock Text="Productos y precios" FontSize="20" />
+                    </Border>
+
+                    <!-- Encabezado de columnas -->
+                    <Border DockPanel.Dock="Top" Background="{StaticResource Resalte}" Padding="12,8,12,8" TextElement.FontWeight="Bold" TextElement.FontSize="14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{StaticResource ColProducto}" MinWidth="110" />
+                                <ColumnDefinition Width="{StaticResource ColUnidad}" />
+                                <ColumnDefinition Width="{StaticResource ColPrecio}" />
+                                <ColumnDefinition Width="{Binding Columnas.Count, Converter={StaticResource CuentaAEstrellas}}" />
+                                <ColumnDefinition Width="{StaticResource ColFavorito}" />
+                                <ColumnDefinition Width="{StaticResource ColEstado}" />
+                                <ColumnDefinition Width="{StaticResource ColEditar}" />
+                                <!-- Mismo ancho que la barra de desplazamiento de las filas, para que las columnas coincidan. -->
+                                <ColumnDefinition Width="{Binding Source={x:Static SystemParameters.VerticalScrollBarWidth}}" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Producto" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="Unidad" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="Precio normal" TextAlignment="Right" TextWrapping="Wrap" />
+                            <ItemsControl Grid.Column="3" ItemsSource="{Binding Columnas}" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:EncabezadoTipo}">
+                                        <StackPanel Margin="6,0,0,0" ToolTip="{Binding Nombre}">
+                                            <TextBlock Text="{Binding Nombre}" TextAlignment="Right" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Detalle}" TextAlignment="Right" TextWrapping="Wrap"
+                                                       FontWeight="Normal" FontSize="13" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Grid.Column="4" Text="Favorito" TextAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="5" Text="Estado" TextAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+
+                    <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource TextoAyuda}" FontSize="14" Margin="17,12,17,14"
+                               Text="Los favoritos aparecen como botones rápidos en Ventas. Los productos por pieza se venden por cantidad de piezas y los demás por kilo. Un producto inactivo no se puede vender, pero conserva su historial." />
+
+                    <ScrollViewer VerticalScrollBarVisibility="Visible" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding Grupos}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:GrupoCategoria}">
+                                    <StackPanel>
+                                        <Border Background="{StaticResource FondoApp}" Padding="12,8">
+                                            <TextBlock Text="{Binding Titulo}" Foreground="{StaticResource MenuActivo}" FontWeight="Bold" FontSize="14" />
+                                        </Border>
+                                        <ItemsControl ItemsSource="{Binding Filas}" Focusable="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:ProductoFilaViewModel}">
+                                                    <Border Padding="8,0,12,0" MinHeight="44" BorderThickness="4,0,0,0" Cursor="Hand">
+                                                        <Border.InputBindings>
+                                                            <MouseBinding Gesture="LeftClick" Command="{Binding DataContext.SeleccionarCommand, ElementName=Raiz}" CommandParameter="{Binding}" />
+                                                        </Border.InputBindings>
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{StaticResource SuperficieSolida}" />
+                                                                <Setter Property="BorderBrush" Value="Transparent" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Alterna}" Value="True">
+                                                                        <Setter Property="Background" Value="{StaticResource FilaAlterna}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding Seleccionado}" Value="True">
+                                                                        <Setter Property="BorderBrush" Value="{StaticResource MenuActivo}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <Grid TextElement.FontSize="15">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="{StaticResource ColProducto}" MinWidth="110" />
+                                                                <ColumnDefinition Width="{StaticResource ColUnidad}" />
+                                                                <ColumnDefinition Width="{StaticResource ColPrecio}" />
+                                                                <ColumnDefinition Width="{Binding DataContext.Columnas.Count, ElementName=Raiz, Converter={StaticResource CuentaAEstrellas}}" />
+                                                                <ColumnDefinition Width="{StaticResource ColFavorito}" />
+                                                                <ColumnDefinition Width="{StaticResource ColEstado}" />
+                                                                <ColumnDefinition Width="{StaticResource ColEditar}" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="{Binding Nombre}" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding Unidad}" Foreground="{StaticResource TextoSecundario}" VerticalAlignment="Center" />
+                                                            <TextBlock Grid.Column="2" Text="{Binding PrecioNormal}" FontWeight="Bold" TextAlignment="Right" VerticalAlignment="Center" />
+                                                            <ItemsControl Grid.Column="3" ItemsSource="{Binding Precios}" Focusable="False" VerticalAlignment="Center">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <UniformGrid Rows="1" />
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <TextBlock Text="{Binding}" TextAlignment="Right" Margin="6,0,0,0" />
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                            <TextBlock Grid.Column="4" TextAlignment="Center" VerticalAlignment="Center">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock">
+                                                                        <Setter Property="Text" Value="No" />
+                                                                        <Setter Property="Foreground" Value="{StaticResource TextoSecundario}" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Favorito}" Value="True">
+                                                                                <Setter Property="Text" Value="★ Sí" />
+                                                                                <Setter Property="Foreground" Value="{StaticResource AccionPrincipal}" />
+                                                                                <Setter Property="FontWeight" Value="Bold" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                            <!-- Estado con texto, no solo color (RNF-10). -->
+                                                            <Border Grid.Column="5" CornerRadius="12" Padding="6,3" HorizontalAlignment="Center" VerticalAlignment="Center" BorderThickness="1">
+                                                                <Border.Style>
+                                                                    <Style TargetType="Border">
+                                                                        <Setter Property="Background" Value="{StaticResource SuperficieSolida}" />
+                                                                        <Setter Property="BorderBrush" Value="{StaticResource TextoSecundario}" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Activo}" Value="True">
+                                                                                <Setter Property="Background" Value="{StaticResource FondoChip}" />
+                                                                                <Setter Property="BorderBrush" Value="{StaticResource FondoChip}" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Border.Style>
+                                                                <TextBlock FontSize="13" FontWeight="Bold">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Setter Property="Text" Value="Inactivo" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding Activo}" Value="True">
+                                                                                    <Setter Property="Text" Value="Activo" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                            </Border>
+                                                            <Button Grid.Column="6" Style="{StaticResource BotonContorno}" Content="Editar" FontSize="14"
+                                                                    Padding="10,0" MinHeight="32" Height="32" HorizontalAlignment="Right"
+                                                                    AutomationProperties.Name="{Binding Nombre, StringFormat='Editar {0}'}"
+                                                                    Command="{Binding DataContext.EditarProductoCommand, ElementName=Raiz}" CommandParameter="{Binding}" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </DockPanel>
+
+        <!-- Columna derecha: historial y tipos de cliente -->
+        <ScrollViewer Grid.Row="1" Grid.Column="2" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel>
+                <Border Style="{StaticResource Tarjeta}" Padding="0">
+                    <StackPanel>
+                        <Border Style="{StaticResource EncabezadoTarjeta}">
+                            <TextBlock Text="{Binding TituloHistorial}" TextTrimming="CharacterEllipsis" />
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Historial}" Focusable="False" AlternationCount="2">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:FilaHistorial}">
+                                    <Border x:Name="Fila" Padding="18,10" BorderBrush="{StaticResource Separador}" BorderThickness="0,0,0,1">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Cambio}" FontWeight="Bold" />
+                                            <TextBlock Text="{Binding Detalle}" Foreground="{StaticResource TextoSecundario}" FontSize="14" />
+                                        </StackPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <Trigger Property="ItemsControl.AlternationIndex" Value="0">
+                                            <Setter TargetName="Fila" Property="Background" Value="{StaticResource FilaAlterna}" />
+                                        </Trigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Tarjeta}" Padding="0" Margin="0,16,0,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource EncabezadoTarjeta}">
+                            <TextBlock Text="Tipos de cliente" />
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Tipos}" Focusable="False" AlternationCount="2">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="Fila" Padding="18,10" BorderBrush="{StaticResource Separador}" BorderThickness="0,0,0,1" Cursor="Hand">
+                                        <Border.InputBindings>
+                                            <MouseBinding Gesture="LeftClick" Command="{Binding DataContext.EditarTipoCommand, ElementName=Raiz}" CommandParameter="{Binding}" />
+                                        </Border.InputBindings>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{StaticResource TextoSecundario}"
+                                                       Text="{Binding TextoClientes}" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Nombre}" FontWeight="Bold" />
+                                                <TextBlock Text="{Binding Descripcion}" Foreground="{StaticResource TextoSecundario}" FontSize="14" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <Trigger Property="ItemsControl.AlternationIndex" Value="0">
+                                            <Setter TargetName="Fila" Property="Background" Value="{StaticResource FilaAlterna}" />
+                                        </Trigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Style="{StaticResource BotonContorno}" Content="+ Nuevo tipo de cliente" HorizontalAlignment="Left" Margin="18,12,18,14"
+                                Command="{Binding EditarTipoCommand}" CommandParameter="{x:Null}"
+                                Visibility="{Binding PuedeEditar, Converter={StaticResource BoolAVisibilidad}}" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Style="{StaticResource TextoAyuda}" Margin="0,14,0,0"
+                           Text="Los precios especiales de un cliente se ponen en su ficha, en Clientes." />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

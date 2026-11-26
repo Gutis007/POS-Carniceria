@@ -1,0 +1,42 @@
+﻿<UserControl x:Class="PosPrincesa.App.Vistas.TurnoAjenoDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PosPrincesa.App.VistasModelo"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:TurnoAjenoDialogViewModel}">
+    <!-- D-38: no está en el prototipo; usa el estilo de las demás (D-46). Mismo estilo que "Abrir caja". Esc cierra la sesión. -->
+    <Border Width="540" Background="{StaticResource SuperficieSolida}" BorderBrush="{StaticResource BordeSuave}"
+            BorderThickness="1" CornerRadius="12">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="8" Direction="270" Opacity="0.25" />
+        </Border.Effect>
+        <StackPanel>
+            <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="64" Padding="28,0">
+                <TextBlock Text="{Binding Titulo}" FontSize="24" VerticalAlignment="Center" />
+            </Border>
+
+            <StackPanel Margin="27,18,27,20">
+                <Border Style="{StaticResource Aviso}">
+                    <TextBlock Text="{Binding Explicacion}" FontSize="16" TextWrapping="Wrap" />
+                </Border>
+
+                <TextBlock Text="¿Qué quieres hacer?" FontSize="20" FontWeight="Bold" Margin="0,22,0,12" />
+
+                <Button x:Name="BotonCorte" Style="{StaticResource BotonPrincipal}" Height="60" IsDefault="True"
+                        Content="{Binding TextoCorte}" Command="{Binding HacerCorteCommand}" />
+                <TextBlock Text="Cuentas el efectivo del cajón y cierras su turno. Después puedes abrir el tuyo."
+                           FontSize="14" Foreground="{StaticResource TextoSecundario}" TextWrapping="Wrap" Margin="0,6,0,0" />
+
+                <Button Style="{StaticResource BotonSecundario}" Height="52" Margin="0,18,0,0"
+                        Content="Entrar sin vender" Command="{Binding EntrarSinVenderCommand}" />
+                <TextBlock Text="Ves reportes, catálogo y ajustes. No puedes cobrar mientras su turno siga abierto."
+                           FontSize="14" Foreground="{StaticResource TextoSecundario}" TextWrapping="Wrap" Margin="0,6,0,0" />
+
+                <Button Style="{StaticResource BotonEnlace}" Content="Cerrar sesión" HorizontalAlignment="Center" Margin="0,14,0,0"
+                        IsCancel="True" Command="{Binding CerrarSesionCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

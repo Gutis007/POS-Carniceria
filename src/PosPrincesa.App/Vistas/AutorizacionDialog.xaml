@@ -1,0 +1,58 @@
+<UserControl x:Class="PosPrincesa.App.Vistas.AutorizacionDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PosPrincesa.App.VistasModelo"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:AutorizacionDialogViewModel}">
+    <!--
+        Pantalla 10 Autorización del dueño (nodo 2:14). Sirve para descuentos sobre el límite, ventas a
+        crédito sobre el límite y, después, cancelar ventas cobradas y precios a mano (sección 7).
+    -->
+    <Border Style="{StaticResource MarcoDialogo}" Width="540">
+        <StackPanel>
+            <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="60" Padding="24,0">
+                <TextBlock Text="Autorización del dueño" FontSize="22" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Margin="24,16,24,20">
+                <Border Background="{StaticResource AlertaFondo}" BorderBrush="{StaticResource MenuActivo}" BorderThickness="2"
+                        CornerRadius="8" Padding="14,10">
+                    <TextBlock Text="{Binding Razon}" FontWeight="Bold" FontSize="16" Foreground="{StaticResource MenuActivo}" TextWrapping="Wrap" />
+                </Border>
+                <ItemsControl ItemsSource="{Binding Datos}" Focusable="False" Margin="0,12,0,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:DatoAutorizacion}">
+                            <StackPanel Margin="0,0,12,10">
+                                <TextBlock Text="{Binding Etiqueta}" FontSize="14" Foreground="{StaticResource TextoSecundario}" />
+                                <TextBlock Text="{Binding Valor}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="PIN del dueño" Style="{StaticResource Etiqueta}" Margin="0,4,0,6" />
+                <PasswordBox x:Name="CampoPin" Height="52" FontSize="24" MaxLength="4" Padding="12,0" VerticalContentAlignment="Center"
+                             BorderBrush="{StaticResource MenuActivo}" BorderThickness="2"
+                             PasswordChanged="AlCambiarPin" AutomationProperties.Name="PIN del dueño" />
+
+                <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0" TextWrapping="Wrap"
+                           Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+
+                <UniformGrid Columns="2" Margin="0,16,0,0">
+                    <Button Style="{StaticResource BotonPrincipal}" Height="52" Margin="0,0,8,0" Content="Autorizar"
+                            IsDefault="True" Command="{Binding AutorizarCommand}" />
+                    <Button Style="{StaticResource BotonContorno}" Height="52" Margin="8,0,0,0" Content="No autorizar"
+                            IsCancel="True" Command="{Binding NoAutorizarCommand}" />
+                </UniformGrid>
+                <TextBlock Style="{StaticResource TextoAyuda}" FontSize="14" TextWrapping="Wrap" Margin="0,12,0,0"
+                           Text="Queda en la bitácora: quién lo pidió, quién lo autorizó o lo negó, la fecha y la hora." />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,99 @@
+﻿<UserControl x:Class="PosPrincesa.App.Vistas.BitacoraView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PosPrincesa.App.VistasModelo"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:BitacoraViewModel}">
+    <!-- Pantalla 12g Bitácora (nodo 70:907, RF-04). Solo lectura: no hay forma de editar ni borrar (RNF-25). -->
+    <DockPanel Margin="16">
+        <DockPanel DockPanel.Dock="Top">
+            <Button DockPanel.Dock="Right" Style="{StaticResource BotonContorno}" Height="48" Content="Exportar a Excel" Command="{Binding ExportarCommand}" />
+            <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource BotonEnlace}" Content="‹ Volver a Ajustes" FontSize="17" VerticalAlignment="Center" IsCancel="True"
+                        Command="{Binding VolverCommand}" />
+                <TextBlock Text="Bitácora" Style="{StaticResource TituloSeccion}" VerticalAlignment="Center" Margin="16,0,0,0" />
+                <TextBlock Text="Solo el dueño · no se puede editar ni borrar" Foreground="{StaticResource TextoSecundario}" VerticalAlignment="Center" Margin="14,0,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,14,0,0">
+            <TextBlock Text="Fecha:" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <DatePicker SelectedDate="{Binding Fecha}" SelectedDateFormat="Short" Height="46" FontSize="16" Width="160" VerticalContentAlignment="Center"
+                        AutomationProperties.Name="Fecha" />
+            <TextBlock Text="Usuario:" VerticalAlignment="Center" Margin="16,0,8,0" />
+            <ComboBox ItemsSource="{Binding Usuarios}" SelectedItem="{Binding Usuario}" DisplayMemberPath="Nombre" Height="46" Width="160" FontSize="16"
+                      VerticalContentAlignment="Center" AutomationProperties.Name="Usuario" />
+        </StackPanel>
+        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Categorias}" Focusable="False" Margin="0,12,0,0">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                    <Button Style="{StaticResource BotonChip}" Content="{Binding Texto}" Margin="0,0,8,8"
+                            Command="{Binding DataContext.ElegirCategoriaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Resumen}" FontSize="14" Foreground="{StaticResource TextoSecundario}" TextWrapping="Wrap" Margin="0,10,0,0" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,4,0,8" TextWrapping="Wrap"
+                   Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+        <Border DockPanel.Dock="Top" Style="{StaticResource Aviso}" Background="{StaticResource FilaAlterna}" Margin="0,4,0,8" HorizontalAlignment="Left"
+                Visibility="{Binding Aviso, Converter={StaticResource NuloAVisibilidad}}">
+            <TextBlock Text="{Binding Aviso}" FontWeight="Bold" />
+        </Border>
+
+        <Border BorderBrush="{StaticResource BordeSuave}" BorderThickness="1" CornerRadius="8" Background="{StaticResource Superficie}">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Background="{StaticResource Resalte}" CornerRadius="8,8,0,0" Padding="14,10" TextElement.FontWeight="Bold">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="70" /><ColumnDefinition Width="130" /><ColumnDefinition Width="230" />
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="170" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Hora" />
+                        <TextBlock Grid.Column="1" Text="Usuario" />
+                        <TextBlock Grid.Column="2" Text="Acción" />
+                        <TextBlock Grid.Column="3" Text="Detalle" />
+                        <TextBlock Grid.Column="4" Text="Autorizó" />
+                    </Grid>
+                </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding Registros}" AlternationCount="2" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:RegistroBitacoraViewModel}">
+                                <Border x:Name="Fila" Padding="14,10" BorderBrush="{StaticResource Separador}" BorderThickness="0,0,0,1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="70" /><ColumnDefinition Width="130" /><ColumnDefinition Width="230" />
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="170" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Hora}" Typography.NumeralAlignment="Tabular" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Usuario}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock x:Name="Accion" Grid.Column="2" Text="{Binding Accion}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Detalle}" TextWrapping="Wrap" Margin="0,0,8,0" />
+                                        <TextBlock Grid.Column="4" Text="{Binding Autorizo}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                                        <Setter TargetName="Fila" Property="Background" Value="{StaticResource FilaAlterna}" />
+                                    </Trigger>
+                                    <DataTrigger Binding="{Binding Rechazo}" Value="True">
+                                        <Setter TargetName="Fila" Property="Background" Value="{StaticResource AlertaFondo}" />
+                                        <Setter TargetName="Accion" Property="Foreground" Value="{StaticResource MenuActivo}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </DockPanel>
+</UserControl>

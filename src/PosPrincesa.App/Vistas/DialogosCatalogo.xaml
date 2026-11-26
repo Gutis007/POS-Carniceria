@@ -1,0 +1,356 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:PosPrincesa.App.VistasModelo"
+                    xmlns:v="clr-namespace:PosPrincesa.App.Vistas">
+
+    <!--
+        Ventanas del catálogo: 11c/11f producto (nodo 39:1056), 11e ajuste (nodo 64:1267),
+        11b categorías y 11d tipo de cliente. Enter guarda y Esc cancela.
+        11b y 11d usan el estilo de las demás, sin compararlas con Figma (D-46).
+    -->
+
+    <!-- ============ 11c / 11f Producto ============ -->
+    <DataTemplate DataType="{x:Type vm:ProductoEditorDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="700">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="64" Padding="28,0">
+                    <TextBlock Text="{Binding Titulo}" FontSize="24" VerticalAlignment="Center" />
+                </Border>
+                <ScrollViewer MaxHeight="640" VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel Margin="28,20,28,24">
+                    <TextBlock Text="Nombre del producto *" Style="{StaticResource Etiqueta}" FontSize="16" />
+                    <TextBox Style="{StaticResource CampoBase}" Height="50" Margin="0,6,0,0"
+                             Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre del producto" />
+
+                    <TextBlock Text="Categoría *" Style="{StaticResource Etiqueta}" FontSize="16" Margin="0,14,0,6" />
+                    <ItemsControl ItemsSource="{Binding Categorias}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                                <Button Style="{StaticResource BotonOpcion}" Padding="16,0" Margin="0,0,8,8" Content="{Binding Texto}"
+                                        Command="{Binding DataContext.ElegirCategoriaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl, AncestorLevel=1}}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="Se vende por *" Style="{StaticResource Etiqueta}" FontSize="16" Margin="0,8,0,6" />
+                    <DockPanel>
+                        <ItemsControl DockPanel.Dock="Left" ItemsSource="{Binding Unidades}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                                    <Button Style="{StaticResource BotonOpcion}" Width="120" Margin="0,0,8,0" Content="{Binding Texto}"
+                                            Command="{Binding DataContext.ElegirUnidadCommand, RelativeSource={RelativeSource AncestorType=ItemsControl, AncestorLevel=1}}"
+                                            CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource TextoAyuda}" FontSize="14" VerticalAlignment="Center" Margin="8,0,0,0"
+                                   Text="Por pieza: en Ventas se captura la cantidad de piezas en lugar de kilos." />
+                    </DockPanel>
+
+                    <StackPanel Width="310" HorizontalAlignment="Left" Margin="0,14,0,8">
+                        <TextBlock Text="Precio normal *" Style="{StaticResource Etiqueta}" FontSize="16" />
+                        <TextBox Style="{StaticResource CampoBase}" Height="50" Margin="0,6,0,0"
+                                 Text="{Binding PrecioNormalTexto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Precio normal" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding PreciosLista}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:PrecioListaCampo}">
+                                <StackPanel Margin="0,0,24,8">
+                                    <TextBlock Text="{Binding Etiqueta}" Style="{StaticResource Etiqueta}" FontSize="16" TextTrimming="CharacterEllipsis" />
+                                    <TextBox Style="{StaticResource CampoBase}" Height="50" Margin="0,6,0,0"
+                                             Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Etiqueta}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- D-100: solo productos por pieza; con el cursor aquí se puede escanear. -->
+                    <StackPanel Width="310" HorizontalAlignment="Left" Margin="0,6,0,8">
+                        <TextBlock Text="Código de barras (solo por pieza)" Style="{StaticResource Etiqueta}" FontSize="16" />
+                        <TextBox Style="{StaticResource CampoBase}" Height="50" Margin="0,6,0,0"
+                                 Text="{Binding CodigoBarras, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Código de barras" />
+                    </StackPanel>
+
+                    <Border Background="{StaticResource FondoApp}" CornerRadius="8" Padding="14,6" Margin="0,6,0,0">
+                        <StackPanel>
+                            <CheckBox Style="{StaticResource Casilla}" IsChecked="{Binding Favorito}"
+                                      Content="Mostrar como botón rápido en Ventas (favorito)" />
+                            <CheckBox Style="{StaticResource Casilla}" IsChecked="{Binding Activo}"
+                                      Content="Activo: se puede vender" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Aviso}" Margin="0,12,0,0">
+                        <TextBlock Text="{Binding Aviso}" FontSize="15" TextWrapping="Wrap" />
+                    </Border>
+
+                    <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                        <Button Style="{StaticResource BotonPrincipal}" Width="250" Height="60" Content="Guardar producto"
+                                IsDefault="True" Command="{Binding GuardarCommand}" />
+                        <Button Style="{StaticResource BotonSecundario}" Width="150" Height="60" Margin="12,0,0,0" FontSize="18"
+                                Content="Cancelar" IsCancel="True" Command="{Binding CancelarCommand}" />
+                    </StackPanel>
+                </StackPanel>
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ============ D-100 Código de barras (también el Cajero) ============ -->
+    <DataTemplate DataType="{x:Type vm:CodigoBarrasDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="520">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Padding="22,12">
+                    <TextBlock Text="{Binding Titulo}" FontSize="22" TextWrapping="Wrap" />
+                </Border>
+                <StackPanel Margin="22,16,22,20">
+                    <TextBlock Text="{Binding Actual}" Style="{StaticResource TextoAyuda}" FontSize="16" />
+                    <TextBlock Text="Escanea el código del empaque o escríbelo" Style="{StaticResource Etiqueta}" FontSize="16" Margin="0,12,0,6" />
+                    <TextBox Style="{StaticResource CampoBase}" Height="50" v:Foco.Inicial="True"
+                             Text="{Binding Codigo, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Código de barras" />
+                    <TextBlock Text="El cambio queda en la bitácora." Style="{StaticResource TextoAyuda}" FontSize="14" Margin="0,8,0,0" />
+                    <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button Style="{StaticResource BotonPrincipal}" Width="170" Height="52" IsDefault="True" Command="{Binding GuardarCommand}"
+                                Content="Guardar código" AutomationProperties.Name="Guardar código" />
+                        <Button Style="{StaticResource BotonContorno}" Width="150" Height="52" Margin="10,0,0,0" Command="{Binding QuitarCommand}"
+                                Content="Quitar código" AutomationProperties.Name="Quitar código"
+                                Visibility="{Binding TieneCodigo, Converter={StaticResource BoolAVisibilidad}}" />
+                        <Button Style="{StaticResource BotonSecundario}" Width="130" Height="52" Margin="10,0,0,0" IsCancel="True"
+                                Command="{Binding CancelarCommand}" Content="Cancelar" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ============ 11b Categorías ============ -->
+    <DataTemplate DataType="{x:Type vm:CategoriasDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="620">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="64" Padding="28,0">
+                    <TextBlock Text="Categorías del catálogo" FontSize="24" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="28,18,28,24">
+                    <TextBlock Style="{StaticResource TextoAyuda}" FontSize="16"
+                               Text="El orden de esta lista es el de las pestañas en Ventas. Una categoría con productos no se puede borrar." />
+                    <ItemsControl ItemsSource="{Binding Categorias}" Margin="0,12,0,0" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:CategoriaFila}">
+                                <Border BorderBrush="{StaticResource Separador}" BorderThickness="0,0,0,1" Padding="0,6">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource BotonContorno}" Content="Borrar" Margin="6,0,0,0"
+                                                IsEnabled="{Binding SePuedeBorrar}" AutomationProperties.Name="{Binding Nombre, StringFormat='Borrar {0}'}"
+                                                Command="{Binding DataContext.BorrarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource BotonSecundario}" Content="▼" Width="44" Margin="6,0,0,0"
+                                                AutomationProperties.Name="{Binding Nombre, StringFormat='Bajar {0}'}"
+                                                Command="{Binding DataContext.BajarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource BotonSecundario}" Content="▲" Width="44" Margin="6,0,0,0"
+                                                AutomationProperties.Name="{Binding Nombre, StringFormat='Subir {0}'}"
+                                                Command="{Binding DataContext.SubirCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource BotonSecundario}" Content="Guardar nombre" Margin="6,0,0,0"
+                                                Command="{Binding DataContext.RenombrarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Productos}" Style="{StaticResource TextoAyuda}"
+                                                   VerticalAlignment="Center" Margin="8,0" />
+                                        <TextBox Style="{StaticResource CampoBase}" Height="44" Padding="10,0"
+                                                 Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre de la categoría" />
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <DockPanel Margin="0,14,0,0">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BotonResalte}" Content="+ Agregar" Margin="8,0,0,0"
+                                Command="{Binding AgregarCommand}" />
+                        <TextBox Style="{StaticResource CampoBase}" Height="48"
+                                 Text="{Binding Nueva, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nueva categoría" />
+                    </DockPanel>
+
+                    <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+
+                    <Button Style="{StaticResource BotonPrincipal}" Content="Listo" Height="56" Margin="0,18,0,0"
+                            IsCancel="True" Command="{Binding ListoCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ============ 11d Tipo de cliente ============ -->
+    <DataTemplate DataType="{x:Type vm:TipoClienteDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="560">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="64" Padding="28,0">
+                    <TextBlock Text="{Binding Titulo}" FontSize="24" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="28,20,28,24">
+                    <TextBlock Text="Nombre *" Style="{StaticResource Etiqueta}" FontSize="16" />
+                    <TextBox Style="{StaticResource CampoBase}" Height="50" Margin="0,6,0,0"
+                             Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nombre del tipo de cliente" />
+
+                    <TextBlock Text="¿Cómo se calcula su precio?" Style="{StaticResource Etiqueta}" FontSize="16" Margin="0,16,0,6" />
+                    <ItemsControl ItemsSource="{Binding Modos}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                                <Button Style="{StaticResource BotonOpcion}" HorizontalContentAlignment="Left" Padding="16,0" Margin="0,0,0,8"
+                                        Content="{Binding Texto}"
+                                        Command="{Binding DataContext.ElegirModoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel Visibility="{Binding EsPorcentaje, Converter={StaticResource BoolAVisibilidad}}" Margin="0,6,0,0">
+                        <TextBlock Text="Porcentaje menos que el precio normal" Style="{StaticResource Etiqueta}" FontSize="16" />
+                        <TextBox Style="{StaticResource CampoBase}" Height="50" Width="160" HorizontalAlignment="Left" Margin="0,6,0,0"
+                                 Text="{Binding PorcentajeTexto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Porcentaje" />
+                    </StackPanel>
+
+                    <Border Style="{StaticResource Aviso}" Margin="0,14,0,0">
+                        <TextBlock FontSize="15" TextWrapping="Wrap"
+                                   Text="Con lista propia, cada precio se pone en el producto; si falta, se cobra el precio normal. El cambio aplica solo a ventas nuevas: las que están en captura conservan sus precios." />
+                    </Border>
+
+                    <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                        <Button Style="{StaticResource BotonPrincipal}" Width="250" Height="60" Content="Guardar"
+                                IsDefault="True" Command="{Binding GuardarCommand}" />
+                        <Button Style="{StaticResource BotonSecundario}" Width="150" Height="60" Margin="12,0,0,0" FontSize="18"
+                                Content="Cancelar" IsCancel="True" Command="{Binding CancelarCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ============ 11e Ajustar precios por porcentaje ============ -->
+    <DataTemplate DataType="{x:Type vm:AjustePreciosDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="700">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="66" Padding="24,0">
+                    <TextBlock Text="Ajustar precios por porcentaje" FontSize="24" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="24,20,24,24">
+                    <TextBlock Text="¿A qué productos?" Style="{StaticResource Etiqueta}" />
+                    <ItemsControl ItemsSource="{Binding Alcances}" Margin="0,10,0,0" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                                <Button Style="{StaticResource BotonOpcion}" Padding="16,0" Margin="0,0,8,8" Content="{Binding Texto}"
+                                        Command="{Binding DataContext.ElegirAlcanceCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Ajuste" Style="{StaticResource Etiqueta}" />
+                            <ItemsControl ItemsSource="{Binding Sentidos}" Margin="0,8,0,0" Focusable="False">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                                        <Button Style="{StaticResource BotonOpcion}" Padding="16,0" Margin="0,0,8,0" Content="{Binding Texto}"
+                                                Command="{Binding DataContext.ElegirSentidoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <StackPanel Margin="16,0,0,0">
+                            <TextBlock Text="Porcentaje" Style="{StaticResource Etiqueta}" />
+                            <TextBox Style="{StaticResource CampoBase}" Width="120" Height="54" Margin="0,8,0,0"
+                                     Text="{Binding PorcentajeTexto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Porcentaje" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <TextBlock Text="Vista previa · precio normal" Style="{StaticResource Etiqueta}" Margin="0,16,0,8" />
+                    <Border BorderBrush="{StaticResource BordeSuave}" BorderThickness="1" CornerRadius="8">
+                        <StackPanel>
+                            <Grid Margin="12,8" TextElement.FontWeight="Bold" TextElement.FontSize="15">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="260" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Producto" />
+                                <TextBlock Grid.Column="1" Text="Antes" TextAlignment="Right" />
+                                <TextBlock Grid.Column="2" Text="Después" TextAlignment="Right" />
+                            </Grid>
+                            <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                <ItemsControl ItemsSource="{Binding VistaPrevia}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:FilaVistaPrevia}">
+                                            <Border BorderBrush="{StaticResource Separador}" BorderThickness="0,1,0,0" Padding="12,9">
+                                                <Grid TextElement.FontSize="15">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="260" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Producto}" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding Antes}" TextAlignment="Right" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding Despues}" TextAlignment="Right" FontWeight="Bold" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Aviso}" Margin="0,14,0,0">
+                        <TextBlock Text="{Binding Aviso}" FontSize="15" TextWrapping="Wrap" />
+                    </Border>
+
+                    <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="161" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource BotonPrincipal}" Height="57" Content="{Binding TextoAplicar}"
+                                IsDefault="True" Command="{Binding AplicarCommand}" />
+                        <Button Grid.Column="1" Style="{StaticResource BotonSecundario}" Height="55" Margin="12,0,0,0" FontSize="18"
+                                Content="Cancelar" IsCancel="True" Command="{Binding CancelarCommand}" />
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+</ResourceDictionary>

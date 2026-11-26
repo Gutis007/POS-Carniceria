@@ -1,0 +1,100 @@
+﻿<Window x:Class="PosPrincesa.App.Vistas.PrincipalView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:PosPrincesa.App.VistasModelo"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:PrincipalViewModel}"
+        Style="{StaticResource VentanaBase}"
+        Title="{Binding Titulo}"
+        Icon="/Recursos/Iconos/pos.ico"
+        Width="1280" Height="820" MinWidth="1024" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None" WindowState="Maximized" ResizeMode="NoResize"
+        PreviewKeyDown="AlPresionarTecla">
+    <!-- D-96: abre en pantalla completa sin bordes (F11 alterna con ventana) y todo se dibuja a la escala de Ajustes. -->
+    <Grid>
+        <Grid.LayoutTransform>
+            <ScaleTransform ScaleX="{DynamicResource EscalaInterfaz}" ScaleY="{DynamicResource EscalaInterfaz}" />
+        </Grid.LayoutTransform>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--
+            Logo de fondo al 37 % que no recibe clics (RF-66). La imagen se asigna al recurso "LogoNegocio"
+            desde Configuracion.Logo (paso 11); mientras no exista, no se dibuja nada.
+        -->
+        <Image Grid.Row="1"
+               Source="{DynamicResource LogoNegocio}"
+               Opacity="{StaticResource OpacidadLogoFondo}"
+               IsHitTestVisible="False"
+               Stretch="Uniform"
+               Width="520" Height="520"
+               HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+        <!-- Menú superior fijo (prototipo, componente "Menú superior"); solo con sesión iniciada. -->
+        <Border Grid.Row="0"
+                Height="58"
+                Background="{StaticResource Menu}"
+                BorderBrush="{StaticResource MenuActivo}"
+                BorderThickness="0,0,0,2"
+                Visibility="{Binding Flujo.EnSesion, Converter={StaticResource BoolAVisibilidad}}">
+            <DockPanel LastChildFill="False" Margin="16,0">
+                <TextBlock DockPanel.Dock="Left"
+                           Text="Punto de venta"
+                           Foreground="{StaticResource TextoSobreMenu}"
+                           FontSize="20" FontWeight="Bold"
+                           VerticalAlignment="Center"
+                           Margin="0,0,24,0" />
+                <ItemsControl DockPanel.Dock="Left" ItemsSource="{Binding Opciones}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:OpcionMenuViewModel}">
+                            <Button Style="{StaticResource BotonMenu}"
+                                    Content="{Binding Texto}"
+                                    AutomationProperties.Name="{Binding Texto}"
+                                    Command="{Binding DataContext.IrACommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding Seccion}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button DockPanel.Dock="Right"
+                        Style="{StaticResource BotonMenu}"
+                        Content="Salir"
+                        AutomationProperties.Name="Salir del programa"
+                        Focusable="False"
+                        Click="AlSalir" />
+                <Button DockPanel.Dock="Right"
+                        Style="{StaticResource BotonMenu}"
+                        Content="Pantalla (F11)"
+                        AutomationProperties.Name="Pantalla completa o ventana"
+                        Focusable="False"
+                        Click="AlternarPantallaCompleta"
+                        Margin="12,0,0,0" />
+                <TextBlock DockPanel.Dock="Right"
+                           Text="{Binding Flujo.TextoUsuario}"
+                           Foreground="{StaticResource TextoSobreMenu}"
+                           VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <ContentControl Grid.Row="1" Focusable="False" Content="{Binding Navegacion.VistaModeloActual}" />
+
+        <!-- Ventanas modales (*Dialog) con el fondo oscurecido (CLAUDE.md, sección 9). -->
+        <Grid Grid.Row="0" Grid.RowSpan="2"
+              Visibility="{Binding Dialogos.Actual, Converter={StaticResource NuloAVisibilidad}}">
+            <Rectangle Fill="{StaticResource FondoOscurecido}" />
+            <ContentControl Content="{Binding Dialogos.Actual}"
+                            Focusable="False"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,15 @@
+<UserControl x:Class="PosPrincesa.App.Vistas.SeccionPendienteView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PosPrincesa.App.VistasModelo"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:SeccionPendienteViewModel}">
+    <Border Style="{StaticResource Tarjeta}" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel>
+            <TextBlock Text="{Binding Titulo}" Style="{StaticResource TituloSeccion}" />
+            <TextBlock Text="{Binding Mensaje}" Foreground="{StaticResource TextoSecundario}" Margin="0,8,0,0" />
+        </StackPanel>
+    </Border>
+</UserControl>

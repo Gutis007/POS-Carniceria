@@ -1,0 +1,185 @@
+﻿<UserControl x:Class="PosPrincesa.App.Vistas.EstadoCuentaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PosPrincesa.App.VistasModelo"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:EstadoCuentaViewModel}">
+    <!--
+        Pantalla 05e Estado de cuenta (nodo 62:607, RF-38). "Guardar PDF" usa QuestPDF (D-62);
+        "Imprimir" espera la decisión de impresión (D-05).
+    -->
+    <DockPanel Margin="16">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <Button DockPanel.Dock="Left" Style="{StaticResource BotonEnlace}" Content="‹  Volver a Clientes" Command="{Binding VolverCommand}" VerticalAlignment="Center" />
+            <TextBlock DockPanel.Dock="Left" Text="Estado de cuenta" Style="{StaticResource TituloSeccion}" Margin="16,0,0,0" VerticalAlignment="Center" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource BotonContorno}" Height="48" Margin="4,0,0,0" Content="Guardar PDF" Command="{Binding GuardarPdfCommand}" />
+                <Button Style="{StaticResource BotonPrincipal}" Height="48" Width="140" FontSize="18" Margin="10,0,0,0" Content="Imprimir" IsEnabled="False"
+                        ToolTipService.ShowOnDisabled="True" ToolTip="Pendiente: falta decidir cómo se imprimirá (D-05)." />
+            </StackPanel>
+        </DockPanel>
+        <!-- Periodo: abre del día 1 del mes anterior a hoy (D-63). -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBlock Text="Periodo:" FontWeight="Bold" VerticalAlignment="Center" />
+            <ItemsControl ItemsSource="{Binding Periodos}" Focusable="False" VerticalAlignment="Center" Margin="12,0,0,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                        <Button Style="{StaticResource BotonOpcion}" Height="44" Padding="14,0" Margin="0,0,8,0" Content="{Binding Texto}" FontWeight="Normal"
+                            Command="{Binding DataContext.ElegirPeriodoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                            CommandParameter="{Binding}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,0,0,8"
+                   Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Aviso}" FontSize="16" Margin="0,0,0,8" TextWrapping="Wrap"
+                   Visibility="{Binding Aviso, Converter={StaticResource NuloAVisibilidad}}" />
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <Border Background="{StaticResource SuperficieSolida}" BorderBrush="{StaticResource BordeSuave}" BorderThickness="1"
+                    Width="820" Padding="40,32" HorizontalAlignment="Center">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                            <TextBlock Text="ESTADO DE CUENTA" FontSize="18" FontWeight="Bold" Foreground="{StaticResource MenuActivo}" HorizontalAlignment="Right" />
+                            <TextBlock Text="{Binding TextoPeriodo}" FontSize="14" HorizontalAlignment="Right" />
+                            <TextBlock Text="{Binding TextoEmitido}" FontSize="13" Foreground="{StaticResource TextoSecundario}" HorizontalAlignment="Right" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Estado.NombreNegocio}" FontSize="22" FontWeight="Bold" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <Border BorderBrush="{StaticResource TextoPrincipal}" BorderThickness="0,0,0,2" Margin="0,14" />
+
+                    <Grid TextElement.FontSize="15">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock><Run Text="Cliente:" /> <Run Text="{Binding Estado.Cliente, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
+                            <TextBlock Margin="0,4"><Run Text="Tipo:" /> <Run Text="{Binding Estado.TipoCliente, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
+                            <TextBlock><Run Text="Teléfono:" /> <Run Text="{Binding Estado.Telefono, Mode=OneWay, TargetNullValue=—}" FontWeight="Bold" /></TextBlock>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock><Run Text="Límite de crédito:" /> <Run Text="{Binding Estado.LimiteCredito, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
+                            <TextBlock Margin="0,4"><Run Text="Plazo para pagar:" /> <Run Text="{Binding TextoPlazo, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
+                            <TextBlock><Run Text="Disponible:" /> <Run Text="{Binding Estado.Disponible, Mode=OneWay}" FontWeight="Bold" /></TextBlock>
+                        </StackPanel>
+                    </Grid>
+
+                    <UniformGrid Columns="4" Margin="0,16,0,0">
+                        <Border Background="{StaticResource FondoApp}" CornerRadius="8" Padding="12,8" Margin="0,0,8,0">
+                            <StackPanel><TextBlock Text="Saldo anterior" FontSize="13" /><TextBlock Text="{Binding Estado.SaldoAnterior}" FontSize="20" FontWeight="Bold" /></StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource FondoApp}" CornerRadius="8" Padding="12,8" Margin="0,0,8,0">
+                            <StackPanel><TextBlock Text="Cargos (ventas a crédito)" FontSize="13" /><TextBlock Text="{Binding Estado.Cargos, StringFormat=+{0}}" FontSize="20" FontWeight="Bold" /></StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource FondoApp}" CornerRadius="8" Padding="12,8" Margin="0,0,8,0">
+                            <StackPanel><TextBlock Text="Abonos" FontSize="13" /><TextBlock Text="{Binding Estado.Abonos, StringFormat=−{0}}" FontSize="20" FontWeight="Bold" /></StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource Resalte}" CornerRadius="8" Padding="12,8">
+                            <StackPanel><TextBlock Text="Saldo actual" FontSize="13" FontWeight="Bold" /><TextBlock Text="{Binding Estado.SaldoActual}" FontSize="20" FontWeight="Bold" /></StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <TextBlock Text="Movimientos" FontSize="17" FontWeight="Bold" Margin="0,22,0,8" />
+                    <Border BorderBrush="{StaticResource BordeSuave}" BorderThickness="1">
+                        <StackPanel>
+                            <Grid Background="{StaticResource FondoApp}" Height="34" TextElement.FontWeight="Bold" TextElement.FontSize="14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="70" /><ColumnDefinition Width="*" /><ColumnDefinition Width="80" />
+                                    <ColumnDefinition Width="100" /><ColumnDefinition Width="100" /><ColumnDefinition Width="100" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Fecha" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="Concepto" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="Folio" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="Cargo" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="4" Text="Abono" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="5" Text="Saldo" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            </Grid>
+                            <TextBlock Style="{StaticResource TextoAyuda}" Margin="10,8" FontSize="14" Text="Sin movimientos en este periodo."
+                                       Visibility="{Binding Movimientos.Count, Converter={StaticResource HayElementos}, ConverterParameter=Invertir}" />
+                            <ItemsControl ItemsSource="{Binding Movimientos}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:MovimientoViewModel}">
+                                        <Grid Height="30" TextElement.FontSize="14">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="70" /><ColumnDefinition Width="*" /><ColumnDefinition Width="80" />
+                                                <ColumnDefinition Width="100" /><ColumnDefinition Width="100" /><ColumnDefinition Width="100" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Fecha}" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding ConceptoSolo}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="2" Text="{Binding FolioMovimiento}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="{Binding Cargo}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="4" Text="{Binding Abono}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="5" Text="{Binding Saldo}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Grid Height="32" Background="{StaticResource FondoApp}" TextElement.FontSize="14" TextElement.FontWeight="Bold">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="70" /><ColumnDefinition Width="*" /><ColumnDefinition Width="80" />
+                                    <ColumnDefinition Width="100" /><ColumnDefinition Width="100" /><ColumnDefinition Width="100" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="1" Text="Totales del periodo" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="{Binding Estado.Cargos}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="4" Text="{Binding Estado.Abonos}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="5" Text="{Binding Estado.SaldoActual}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Tickets con saldo pendiente" FontSize="17" FontWeight="Bold" Margin="0,22,0,8" />
+                    <Border BorderBrush="{StaticResource BordeSuave}" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource TextoAyuda}" Margin="10,8" FontSize="14" Text="No debe nada."
+                                       Visibility="{Binding Tickets.Count, Converter={StaticResource HayElementos}, ConverterParameter=Invertir}" />
+                            <ItemsControl ItemsSource="{Binding Tickets}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:TicketSaldoViewModel}">
+                                        <DockPanel Height="30" TextElement.FontSize="14">
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Folio}" Width="80" Margin="10,0,0,0" VerticalAlignment="Center" />
+                                            <TextBlock x:Name="Estado" DockPanel.Dock="Right" Text="{Binding Estado}" Width="110" FontWeight="Bold" VerticalAlignment="Center" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Saldo}" Margin="0,0,24,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Detalle}" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding EstadoCuenta}" Value="Vencida">
+                                                <Setter TargetName="Estado" Property="Foreground" Value="{StaticResource MenuActivo}" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock FontSize="13" Foreground="{StaticResource TextoSecundario}" Margin="0,14,0,0"
+                               Text="Los abonos se aplican primero al ticket con saldo más antiguo." />
+                    <TextBlock FontSize="13" Foreground="{StaticResource TextoSecundario}" Text="Documento de control interno; no es un comprobante fiscal." />
+                    <Grid Margin="0,40,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="40" /><ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <Border BorderBrush="{StaticResource TextoPrincipal}" BorderThickness="0,1,0,0" />
+                            <TextBlock Text="Recibí (cliente)" FontSize="13" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <Border BorderBrush="{StaticResource TextoPrincipal}" BorderThickness="0,1,0,0" />
+                            <TextBlock Text="Entregó" FontSize="13" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

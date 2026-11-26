@@ -1,0 +1,407 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:PosPrincesa.App.VistasModelo"
+                    xmlns:v="clr-namespace:PosPrincesa.App.Vistas"
+                    xmlns:dto="clr-namespace:PosPrincesa.Aplicacion.Dtos;assembly=PosPrincesa.Aplicacion">
+    <!-- Ventanas de Ajustes: 12b (69:782), 12c (69:934), 12d (69:1087), 12e (69:1209), 12f (69:1346),
+         "Cambiar mi PIN" y "Buscar impresora" (no están en el prototipo), y 03f La impresora no responde (75:1032). -->
+
+    <Style TargetType="PasswordBox" x:Key="CampoPin">
+        <Setter Property="Height" Value="52" />
+        <Setter Property="Width" Value="180" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="MaxLength" Value="4" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="BorderBrush" Value="{StaticResource BordeCampo}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <!-- Botones Enter / Esc de pie de ventana -->
+    <DataTemplate x:Key="TextoEnter">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding}" />
+            <Border Style="{StaticResource TeclaDialogo}"><TextBlock Text="Enter" /></Border>
+        </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="TextoEsc">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding}" />
+            <Border Style="{StaticResource TeclaRoja}"><TextBlock Text="Esc" /></Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ============ 12b Nuevo usuario ============ -->
+    <DataTemplate DataType="{x:Type vm:NuevoUsuarioDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="580">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="60" Padding="22,0">
+                    <TextBlock Text="Nuevo usuario" FontSize="22" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="22,16,22,20">
+                    <TextBlock Text="Nombre *" Style="{StaticResource Etiqueta}" />
+                    <TextBox Style="{StaticResource CampoBase}" Height="48" Margin="0,6,0,0" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}"
+                             v:Foco.Inicial="True" AutomationProperties.Name="Nombre del usuario" />
+                    <TextBlock Text="Rol *" Style="{StaticResource Etiqueta}" Margin="0,14,0,6" />
+                    <ItemsControl ItemsSource="{Binding Roles}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                                <Button Style="{StaticResource BotonOpcion}" Height="46" Padding="18,0" Margin="0,0,8,0" Content="{Binding Texto}"
+                                        Command="{Binding DataContext.ElegirRolCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="PIN de 4 números *" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                            <PasswordBox Style="{StaticResource CampoPin}" v:PinEnlazado.Valor="{Binding Pin, Mode=OneWayToSource}" AutomationProperties.Name="PIN nuevo" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Repite el PIN *" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                            <PasswordBox Style="{StaticResource CampoPin}" v:PinEnlazado.Valor="{Binding Confirmacion, Mode=OneWayToSource}" AutomationProperties.Name="Repite el PIN" />
+                        </StackPanel>
+                    </Grid>
+                    <Border Style="{StaticResource Aviso}" Margin="0,14,0,0">
+                        <TextBlock FontSize="14" TextWrapping="Wrap"
+                                   Text="El Cajero abre caja, vende, cobra, abona, hace pedidos, da de alta y edita clientes, registra gastos y hace su corte. Lo demás es solo del dueño. El alta queda en la bitácora." />
+                    </Border>
+                    <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="150" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource BotonPrincipal}" Height="52" IsDefault="True" Command="{Binding GuardarCommand}"
+                                Content="Guardar usuario" ContentTemplate="{StaticResource TextoEnter}" AutomationProperties.Name="Guardar usuario" />
+                        <Button Grid.Column="2" Style="{StaticResource BotonContorno}" Height="52" IsCancel="True" Command="{Binding CancelarCommand}"
+                                Content="Cancelar" ContentTemplate="{StaticResource TextoEsc}" AutomationProperties.Name="Cancelar" />
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ============ 12c Restablecer PIN (P-06) ============ -->
+    <DataTemplate DataType="{x:Type vm:RestablecerPinDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="520">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Padding="22,12">
+                    <StackPanel>
+                        <TextBlock Text="Restablecer PIN" FontSize="22" />
+                        <TextBlock Text="{Binding Subtitulo}" FontSize="14" FontWeight="Normal" Foreground="{StaticResource TextoDestacadoSobreRojo}" />
+                    </StackPanel>
+                </Border>
+                <StackPanel Margin="22,16,22,20">
+                    <TextBlock Text="{Binding EtiquetaPin}" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                    <PasswordBox Style="{StaticResource CampoPin}" v:PinEnlazado.Valor="{Binding Pin, Mode=OneWayToSource}" v:Foco.Inicial="True" AutomationProperties.Name="PIN nuevo" />
+                    <TextBlock Text="Repite el PIN *" Style="{StaticResource Etiqueta}" Margin="0,12,0,6" />
+                    <PasswordBox Style="{StaticResource CampoPin}" v:PinEnlazado.Valor="{Binding Confirmacion, Mode=OneWayToSource}" AutomationProperties.Name="Repite el PIN" />
+                    <TextBlock Text="PIN del dueño para confirmar *" Style="{StaticResource Etiqueta}" Margin="0,12,0,6" />
+                    <PasswordBox Style="{StaticResource CampoPin}" BorderBrush="{StaticResource MenuActivo}" BorderThickness="2"
+                                 v:PinEnlazado.Valor="{Binding PinDueno, Mode=OneWayToSource}" AutomationProperties.Name="PIN del dueño" />
+                    <Border Style="{StaticResource Aviso}" Margin="0,14,0,0">
+                        <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding Nota}" />
+                    </Border>
+                    <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="150" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource BotonPrincipal}" Height="52" IsDefault="True" Command="{Binding RestablecerCommand}"
+                                Content="Restablecer PIN" ContentTemplate="{StaticResource TextoEnter}" AutomationProperties.Name="Confirmar restablecer PIN" />
+                        <Button Grid.Column="2" Style="{StaticResource BotonContorno}" Height="52" IsCancel="True" Command="{Binding CancelarCommand}"
+                                Content="Cancelar" ContentTemplate="{StaticResource TextoEsc}" AutomationProperties.Name="Cancelar" />
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ============ 12d Desactivar usuario (P-07) ============ -->
+    <DataTemplate DataType="{x:Type vm:DesactivarUsuarioDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="520">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Padding="22,12">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Titulo}" FontSize="22" />
+                        <TextBlock Text="{Binding Subtitulo}" FontSize="14" FontWeight="Normal" Foreground="{StaticResource TextoDestacadoSobreRojo}" />
+                    </StackPanel>
+                </Border>
+                <StackPanel Margin="22,16,22,20">
+                    <TextBlock Text="{Binding Texto}" TextWrapping="Wrap" />
+                    <Border Background="{StaticResource AlertaFondo}" BorderBrush="{StaticResource Alerta}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,14,0,0">
+                        <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding Nota}" />
+                    </Border>
+                    <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="150" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource BotonPrincipal}" Height="52" IsDefault="True" Command="{Binding DesactivarCommand}"
+                                Content="{Binding TextoBoton}" ContentTemplate="{StaticResource TextoEnter}" AutomationProperties.Name="Confirmar desactivar" />
+                        <Button Grid.Column="2" Style="{StaticResource BotonContorno}" Height="52" IsCancel="True" Command="{Binding CancelarCommand}"
+                                Content="Cancelar" ContentTemplate="{StaticResource TextoEsc}" AutomationProperties.Name="Cancelar" />
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ============ Cambiar mi PIN (D-86) ============ -->
+    <DataTemplate DataType="{x:Type vm:CambiarMiPinDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="480">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="60" Padding="22,0">
+                    <TextBlock Text="Cambiar mi PIN" FontSize="22" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="22,16,22,20">
+                    <TextBlock Text="Tu PIN actual *" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                    <PasswordBox Style="{StaticResource CampoPin}" v:PinEnlazado.Valor="{Binding Actual, Mode=OneWayToSource}" v:Foco.Inicial="True" AutomationProperties.Name="PIN actual" />
+                    <TextBlock Text="PIN nuevo *" Style="{StaticResource Etiqueta}" Margin="0,12,0,6" />
+                    <PasswordBox Style="{StaticResource CampoPin}" v:PinEnlazado.Valor="{Binding Pin, Mode=OneWayToSource}" AutomationProperties.Name="PIN nuevo" />
+                    <TextBlock Text="Repite el PIN nuevo *" Style="{StaticResource Etiqueta}" Margin="0,12,0,6" />
+                    <PasswordBox Style="{StaticResource CampoPin}" v:PinEnlazado.Valor="{Binding Confirmacion, Mode=OneWayToSource}" AutomationProperties.Name="Repite el PIN" />
+                    <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="150" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource BotonPrincipal}" Height="52" IsDefault="True" Command="{Binding CambiarCommand}"
+                                Content="Cambiar PIN" ContentTemplate="{StaticResource TextoEnter}" AutomationProperties.Name="Cambiar PIN" />
+                        <Button Grid.Column="2" Style="{StaticResource BotonContorno}" Height="52" IsCancel="True" Command="{Binding CancelarCommand}"
+                                Content="Cancelar" ContentTemplate="{StaticResource TextoEsc}" AutomationProperties.Name="Cancelar" />
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ============ Buscar impresora (D-77, D-84) ============ -->
+    <DataTemplate DataType="{x:Type vm:ImpresoraDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="560">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="60" Padding="22,0">
+                    <TextBlock Text="Impresora de tickets" FontSize="22" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="22,16,22,20">
+                    <TextBlock Text="Impresoras instaladas en Windows" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextoSecundario}" FontSize="14" Margin="0,0,0,8"
+                               Text="Conecta la impresora térmica por USB e instala su driver; luego aparece aquí con el nombre que le dio Windows." />
+                    <TextBlock Text="No hay impresoras instaladas." FontWeight="Bold" Margin="0,4,0,8"
+                               Visibility="{Binding SinImpresoras, Converter={StaticResource BoolAVisibilidad}}" />
+                    <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding Impresoras}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                                    <Button Style="{StaticResource BotonOpcion}" Height="46" Margin="0,0,0,6" HorizontalContentAlignment="Left" Padding="14,0" Content="{Binding Texto}"
+                                            Command="{Binding DataContext.ElegirImpresoraCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock Text="Ancho del papel *" Style="{StaticResource Etiqueta}" Margin="0,12,0,6" />
+                    <ItemsControl ItemsSource="{Binding Anchos}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                                <Button Style="{StaticResource BotonOpcion}" Height="46" Width="110" Margin="0,0,8,0" Content="{Binding Texto}"
+                                        Command="{Binding DataContext.ElegirAnchoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="150" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource BotonPrincipal}" Height="52" IsDefault="True" Command="{Binding GuardarCommand}"
+                                Content="Usar esta impresora" ContentTemplate="{StaticResource TextoEnter}" AutomationProperties.Name="Usar esta impresora" />
+                        <Button Grid.Column="2" Style="{StaticResource BotonContorno}" Height="52" IsCancel="True" Command="{Binding CancelarCommand}"
+                                Content="Cancelar" ContentTemplate="{StaticResource TextoEsc}" AutomationProperties.Name="Cancelar" />
+                    </Grid>
+                    <Button Style="{StaticResource BotonEnlace}" HorizontalAlignment="Left" Margin="0,10,0,0" Content="Quitar la impresora (no imprimir tickets)"
+                            Command="{Binding SinImpresoraCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ============ 12e Respaldo guardado ============ -->
+    <DataTemplate DataType="{x:Type vm:RespaldoGuardadoDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="560">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="60" Padding="22,0">
+                    <TextBlock Text="✓ Respaldo guardado" FontSize="22" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="22,16,22,20">
+                    <Border Style="{StaticResource Aviso}">
+                        <Grid TextElement.FontSize="15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Destino" Margin="0,2,16,2" />
+                            <TextBlock Grid.Column="1" Text="{Binding Destino}" FontWeight="Bold" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Row="1" Text="Archivo" Margin="0,2,16,2" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Archivo}" FontWeight="Bold" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="2" Text="Fecha y hora" Margin="0,2,16,2" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Fecha}" FontWeight="Bold" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="3" Text="Tamaño" Margin="0,2,16,2" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Tamano}" FontWeight="Bold" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Row="4" Text="Revisión" Margin="0,2,16,2" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="✓ Se puede leer y restaurar" FontWeight="Bold" HorizontalAlignment="Right" />
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource Aviso}" Margin="0,12,0,0">
+                        <TextBlock FontSize="14" TextWrapping="Wrap"
+                                   Text="Guarda la memoria en un lugar distinto a la computadora (por ejemplo, en tu casa). Así, si la computadora falla o se pierde, tu información queda a salvo." />
+                    </Border>
+                    <Button Style="{StaticResource BotonPrincipal}" Height="52" Margin="0,16,0,0" IsDefault="True" IsCancel="True" Command="{Binding ListoCommand}"
+                            Content="Listo" ContentTemplate="{StaticResource TextoEnter}" AutomationProperties.Name="Listo" v:Foco.Inicial="True" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ============ 12f Restaurar desde un respaldo (P-08) ============ -->
+    <DataTemplate DataType="{x:Type vm:RestaurarDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="640">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="60" Padding="22,0">
+                    <TextBlock Text="Restaurar desde un respaldo" FontSize="22" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="22,16,22,20">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource BotonContorno}" Height="44" Content="Buscar archivo…" Command="{Binding BuscarArchivoCommand}"
+                                AutomationProperties.Name="Buscar archivo de respaldo" />
+                        <TextBlock Text="Elige el respaldo" Style="{StaticResource Etiqueta}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <ScrollViewer MaxHeight="230" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,10,0,0">
+                        <ItemsControl ItemsSource="{Binding Respaldos}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:RespaldoOpcionViewModel}">
+                                    <Button Style="{StaticResource BotonOpcion}" Height="46" Margin="0,0,0,6" HorizontalContentAlignment="Stretch" Padding="14,0"
+                                            Command="{Binding DataContext.ElegirCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                            AutomationProperties.Name="{Binding Texto}">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Tamano}" FontSize="14" FontWeight="Normal" />
+                                            <TextBlock Text="{Binding Texto}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <Border Background="{StaticResource AlertaFondo}" BorderBrush="{StaticResource Alerta}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,8,0,0">
+                        <TextBlock FontSize="14" TextWrapping="Wrap" Text="{Binding Advertencia}" />
+                    </Border>
+                    <TextBlock Text="PIN del dueño para confirmar *" Style="{StaticResource Etiqueta}" Margin="0,14,0,6" />
+                    <PasswordBox Style="{StaticResource CampoPin}" BorderBrush="{StaticResource MenuActivo}" BorderThickness="2"
+                                 v:PinEnlazado.Valor="{Binding PinDueno, Mode=OneWayToSource}" AutomationProperties.Name="PIN del dueño" />
+                    <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="150" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource BotonPrincipal}" Height="52" IsDefault="True" Command="{Binding RestaurarCommand}"
+                                Content="Restaurar este respaldo" ContentTemplate="{StaticResource TextoEnter}" AutomationProperties.Name="Restaurar este respaldo" />
+                        <Button Grid.Column="2" Style="{StaticResource BotonContorno}" Height="52" IsCancel="True" Command="{Binding CancelarCommand}"
+                                Content="Cancelar" ContentTemplate="{StaticResource TextoEsc}" AutomationProperties.Name="Cancelar" />
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ============ 03f La impresora no responde (RF-29, P-09) ============ -->
+    <DataTemplate DataType="{x:Type vm:ErrorImpresoraDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="560">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="60" Padding="22,0">
+                    <TextBlock Text="⚠ La impresora no responde" FontSize="22" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="22,16,22,20">
+                    <Border Background="{StaticResource Resalte}" CornerRadius="8" Padding="14,10">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Titulo, StringFormat='✓ {0}'}" FontWeight="Bold" FontSize="18" />
+                            <TextBlock Text="{Binding Resumen}" FontSize="14" Typography.NumeralAlignment="Tabular" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="Solo faltó imprimir el ticket. Revisa:" FontWeight="Bold" Margin="0,14,0,8" />
+                    <TextBlock Text="1. Que la impresora esté encendida (luz verde)." Margin="0,0,0,6" />
+                    <TextBlock Text="2. Que tenga papel y la tapa esté bien cerrada." Margin="0,0,0,6" />
+                    <TextBlock Text="3. Que el cable USB esté conectado a la computadora." />
+                    <TextBlock Text="{Binding Mensaje}" FontSize="14" Foreground="{StaticResource TextoSecundario}" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+                    <Border Style="{StaticResource Aviso}" Margin="0,12,0,0">
+                        <TextBlock FontSize="14" TextWrapping="Wrap"
+                                   Text="Si sigue sin imprimir, puedes continuar y reimprimir el ticket después con &quot;Tickets del turno (F9)&quot;. El error queda anotado en la bitácora." />
+                    </Border>
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource BotonPrincipal}" Height="52" IsDefault="True" Command="{Binding ReintentarCommand}" v:Foco.Inicial="True"
+                                Content="Reintentar imprimir" ContentTemplate="{StaticResource TextoEnter}" AutomationProperties.Name="Reintentar imprimir" />
+                        <Button Grid.Column="2" Style="{StaticResource BotonContorno}" Height="52" IsCancel="True" Command="{Binding SeguirSinTicketCommand}"
+                                Content="Seguir sin ticket" ContentTemplate="{StaticResource TextoEsc}" AutomationProperties.Name="Seguir sin ticket" />
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ============ RF-68, RNF-27, D-103: ¿Qué datos guarda este programa? ============ -->
+    <DataTemplate DataType="{x:Type vm:DatosGuardadosDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="680">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Padding="22,12">
+                    <TextBlock Text="¿Qué datos guarda este programa?" FontSize="22" />
+                </Border>
+                <ScrollViewer MaxHeight="520" VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <ItemsControl ItemsSource="{Binding Apartados}" Margin="22,14,22,4" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type dto:ApartadoAyudaDto}">
+                                <StackPanel Margin="0,0,0,12">
+                                    <TextBlock Text="{Binding Titulo}" FontSize="18" FontWeight="Bold" Margin="0,0,0,4" />
+                                    <ItemsControl ItemsSource="{Binding Puntos}" Focusable="False">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,2">
+                                                    <TextBlock DockPanel.Dock="Left" Text="•" Margin="0,0,8,0" />
+                                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <Button Style="{StaticResource BotonPrincipal}" Height="52" Width="160" HorizontalAlignment="Right" Margin="22,4,22,20"
+                        IsDefault="True" IsCancel="True" v:Foco.Inicial="True" Content="Entendido" Command="{Binding CerrarCommand}" />
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>

@@ -1,0 +1,186 @@
+<UserControl x:Class="PosPrincesa.App.Vistas.InicioView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PosPrincesa.App.VistasModelo"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:InicioViewModel}">
+    <!--
+        Pantalla 02 Inicio (nodo 2:4, RF-48 a RF-53): solo las dos listas y el buscador. F4 lleva al
+        buscador (CLAUDE.md, sección 9). Los estados siempre con texto además del color.
+    -->
+    <UserControl.Resources>
+        <Style TargetType="Border" x:Key="Pastilla">
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="MinWidth" Value="84" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{StaticResource FondoChip}" />
+        </Style>
+        <Style TargetType="Border" x:Key="ChipFolio">
+            <Setter Property="Background" Value="{StaticResource FondoChip}" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="8,1" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Margin" Value="0,3,0,2" />
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel Margin="16">
+        <Border DockPanel.Dock="Top" Style="{StaticResource Tarjeta}" Padding="16,12" Margin="0,0,0,14">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Text="Buscar" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <Border DockPanel.Dock="Right" Style="{StaticResource Tecla}" Margin="10,0,0,0"><TextBlock Text="F4 Buscar" /></Border>
+                <Button DockPanel.Dock="Right" Style="{StaticResource BotonResalte}" Height="50" Margin="12,0,0,0" Content="+ Nuevo pedido"
+                        Command="{Binding NuevoPedidoCommand}" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource BotonEnlace}" Content="Limpiar" Margin="10,0,0,0" Command="{Binding LimpiarCommand}" />
+                <TextBox x:Name="CampoBuscar" Style="{StaticResource CampoBase}" Height="50" Text="{Binding Busqueda, UpdateSourceTrigger=PropertyChanged}"
+                         AutomationProperties.Name="Buscar cliente o folio" />
+            </DockPanel>
+        </Border>
+
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,0,0,8" TextWrapping="Wrap"
+                   Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Aviso}" FontSize="16" Margin="0,0,0,8"
+                   Visibility="{Binding Aviso, Converter={StaticResource NuloAVisibilidad}}" />
+        <TextBlock DockPanel.Dock="Top" Text="{Binding SinCoincidencias}" FontSize="16" Foreground="{StaticResource TextoSecundario}" Margin="0,0,0,8"
+                   Visibility="{Binding SinCoincidencias, Converter={StaticResource NuloAVisibilidad}}" />
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="632*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="522*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ============ Pedidos pendientes (RN-08) ============ -->
+            <Border Grid.Column="0" Style="{StaticResource Tarjeta}" Padding="0" VerticalAlignment="Top">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Style="{StaticResource EncabezadoTarjeta}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Background="{StaticResource Resalte}" CornerRadius="10" Padding="10,1">
+                                <TextBlock Text="{Binding CuentaPedidos}" Foreground="{StaticResource TextoPrincipal}" FontSize="15" />
+                            </Border>
+                            <TextBlock Text="Pedidos pendientes" />
+                        </DockPanel>
+                    </Border>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource TextoAyuda}" Margin="16,12" FontSize="15" Text="No hay pedidos pendientes."
+                               Visibility="{Binding Pedidos.Count, Converter={StaticResource HayElementos}, ConverterParameter=Invertir}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding Pedidos}" Focusable="False" AlternationCount="2">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:PedidoFilaViewModel}">
+                                    <Border x:Name="Fila" Padding="16,12" BorderBrush="{StaticResource Separador}" BorderThickness="0,0,0,1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="122" />
+                                                <ColumnDefinition Width="96" />
+                                                <ColumnDefinition Width="104" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                                <TextBlock Text="{Binding Cliente}" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" />
+                                                <Button Style="{StaticResource BotonEnlace}" HorizontalAlignment="Left" MinHeight="26" Padding="6,0"
+                                                        Content="{Binding Folio}" ToolTip="Ver o editar el pedido" AutomationProperties.Name="{Binding Folio}"
+                                                        Command="{Binding DataContext.EditarPedidoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" />
+                                                <TextBlock Text="{Binding Detalle}" FontSize="14" Foreground="{StaticResource TextoSecundario}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="Entrega" FontSize="13" Foreground="{StaticResource TextoSecundario}" />
+                                                <TextBlock Text="{Binding Entrega}" FontSize="15" FontWeight="Bold" />
+                                            </StackPanel>
+                                            <Border x:Name="Pastilla" Grid.Column="2" Style="{StaticResource Pastilla}">
+                                                <TextBlock x:Name="Estado" Text="{Binding Estado}" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <TextBlock Grid.Column="3" Text="{Binding Total}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                            <Button Grid.Column="4" Style="{StaticResource BotonContorno}" Height="46" Content="Surtir" VerticalAlignment="Center"
+                                                    AutomationProperties.Name="{Binding Folio, StringFormat=Surtir {0}}"
+                                                    Command="{Binding DataContext.SurtirCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <Trigger Property="ItemsControl.AlternationIndex" Value="0">
+                                            <Setter TargetName="Fila" Property="Background" Value="{StaticResource FilaAlterna}" />
+                                        </Trigger>
+                                        <DataTrigger Binding="{Binding Clasificacion}" Value="Atrasado">
+                                            <Setter TargetName="Pastilla" Property="Background" Value="{StaticResource MenuActivo}" />
+                                            <Setter TargetName="Estado" Property="Foreground" Value="{StaticResource TextoSobreMenu}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Clasificacion}" Value="Hoy">
+                                            <Setter TargetName="Pastilla" Property="Background" Value="{StaticResource Resalte}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- ============ Cuentas por cobrar (RN-09) ============ -->
+            <Border Grid.Column="2" Style="{StaticResource Tarjeta}" Padding="0" VerticalAlignment="Top">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Style="{StaticResource EncabezadoTarjeta}">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Background="{StaticResource Resalte}" CornerRadius="10" Padding="10,1">
+                                <TextBlock Text="{Binding CuentaCuentas}" Foreground="{StaticResource TextoPrincipal}" FontSize="15" />
+                            </Border>
+                            <TextBlock Text="Cuentas por cobrar" />
+                        </DockPanel>
+                    </Border>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource TextoAyuda}" Margin="16,12" FontSize="15" Text="Nadie debe nada."
+                               Visibility="{Binding Cuentas.Count, Converter={StaticResource HayElementos}, ConverterParameter=Invertir}" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding Cuentas}" Focusable="False" AlternationCount="2">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:CuentaFilaViewModel}">
+                                    <Border x:Name="Fila" Padding="16,12" BorderBrush="{StaticResource Separador}" BorderThickness="0,0,0,1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="104" />
+                                                <ColumnDefinition Width="106" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                                <TextBlock Text="{Binding Cliente}" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" />
+                                                <Border Style="{StaticResource ChipFolio}">
+                                                    <TextBlock Text="{Binding Folio}" FontSize="13" FontWeight="Bold" />
+                                                </Border>
+                                                <TextBlock Text="{Binding Ticket.Detalle}" FontSize="14" Foreground="{StaticResource TextoSecundario}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding Ticket.Saldo}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                            <Border x:Name="Pastilla" Grid.Column="2" Style="{StaticResource Pastilla}">
+                                                <TextBlock x:Name="Estado" Text="{Binding Ticket.Estado}" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <Button Grid.Column="3" Style="{StaticResource BotonContorno}" Height="46" Content="Abonar" Margin="10,0,0,0" VerticalAlignment="Center"
+                                                    AutomationProperties.Name="{Binding Folio, StringFormat=Abonar {0}}"
+                                                    Command="{Binding DataContext.AbonarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <Trigger Property="ItemsControl.AlternationIndex" Value="0">
+                                            <Setter TargetName="Fila" Property="Background" Value="{StaticResource FilaAlterna}" />
+                                        </Trigger>
+                                        <DataTrigger Binding="{Binding Ticket.EstadoCuenta}" Value="Vencida">
+                                            <Setter TargetName="Pastilla" Property="Background" Value="{StaticResource MenuActivo}" />
+                                            <Setter TargetName="Estado" Property="Foreground" Value="{StaticResource TextoSobreMenu}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Ticket.EstadoCuenta}" Value="PorVencer">
+                                            <Setter TargetName="Pastilla" Property="Background" Value="{StaticResource Resalte}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

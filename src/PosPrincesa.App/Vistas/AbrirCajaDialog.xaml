@@ -1,0 +1,71 @@
+﻿<UserControl x:Class="PosPrincesa.App.Vistas.AbrirCajaDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PosPrincesa.App.VistasModelo"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:AbrirCajaDialogViewModel}">
+    <!-- Ventana 01b Abrir caja (nodo 34:293). Enter abre la caja; Esc cierra la sesión. -->
+    <Border Width="540" Background="{StaticResource SuperficieSolida}" BorderBrush="{StaticResource BordeSuave}"
+            BorderThickness="1" CornerRadius="12">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="8" Direction="270" Opacity="0.25" />
+        </Border.Effect>
+        <StackPanel>
+            <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="64" Padding="28,0">
+                <TextBlock Text="Abrir caja" FontSize="24" VerticalAlignment="Center" />
+            </Border>
+
+            <StackPanel Margin="27,18,27,20">
+                <TextBlock Text="{Binding Saludo}" FontSize="16" Foreground="{StaticResource TextoSecundario}" />
+                <Border Style="{StaticResource Aviso}" Margin="0,14,0,0"
+                        Visibility="{Binding Nota, Converter={StaticResource NuloAVisibilidad}}">
+                    <TextBlock Text="{Binding Nota}" FontSize="15" TextWrapping="Wrap" />
+                </Border>
+                <TextBlock Text="¿Con cuánto dinero inicias la caja?" FontSize="20" FontWeight="Bold" Margin="0,22,0,12" />
+
+                <Grid Height="72">
+                    <TextBox x:Name="CampoFondo" Style="{StaticResource CampoMonto}" FontSize="36"
+                             Text="{Binding MontoTexto, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="Fondo inicial en efectivo" />
+                    <TextBlock Text="Efectivo" FontSize="16" Foreground="{StaticResource TextoSecundario}"
+                               VerticalAlignment="Center" Margin="16,0,0,0" IsHitTestVisible="False" />
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <ItemsControl ItemsSource="{Binding MontosRapidos}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource BotonSecundario}" Width="104" Margin="0,0,10,0"
+                                        Content="{Binding}" ContentStringFormat="${0:N0}"
+                                        AutomationProperties.Name="{Binding StringFormat=${0:N0}}"
+                                        Command="{Binding DataContext.ElegirMontoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Style="{StaticResource BotonSecundario}" Width="140" Content="Otro monto" Command="{Binding OtroMontoCommand}" />
+                </StackPanel>
+
+                <Border Style="{StaticResource Aviso}" Margin="0,20,0,0">
+                    <TextBlock FontSize="15" TextWrapping="Wrap"
+                               Text="Cuenta el efectivo del cajón antes de abrir. El fondo queda registrado con tu nombre y la hora, y sirve para calcular el corte." />
+                </Border>
+
+                <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,12,0,0"
+                           Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+
+                <Button Style="{StaticResource BotonPrincipal}" Content="Abrir caja" Height="60" Margin="0,20,0,0"
+                        IsDefault="True" Command="{Binding AbrirCommand}" />
+                <Button Style="{StaticResource BotonEnlace}" Content="Cerrar sesión" HorizontalAlignment="Center" Margin="0,8,0,0"
+                        IsCancel="True" Command="{Binding CerrarSesionCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- D-105: icono de la App (propuesta A, "caja clásica"). Colores de Tokens.xaml: RojoMenu, Amarillo y blanco. -->
+  <rect x="0" y="0" width="120" height="120" rx="24" fill="#B3141B"/>
+  <rect x="38" y="22" width="44" height="22" rx="3" fill="#FFFFFF"/>
+  <rect x="43" y="27" width="34" height="12" rx="2" fill="#FFC72C"/>
+  <rect x="55" y="44" width="10" height="8" fill="#FFFFFF"/>
+  <path d="M26 52 H94 L100 84 H20 Z" fill="#FFFFFF"/>
+  <rect x="33" y="58" width="9" height="6" rx="1" fill="#B3141B"/>
+  <rect x="47" y="58" width="9" height="6" rx="1" fill="#B3141B"/>
+  <rect x="61" y="58" width="9" height="6" rx="1" fill="#B3141B"/>
+  <rect x="75" y="58" width="9" height="6" rx="1" fill="#B3141B"/>
+  <rect x="31" y="69" width="9" height="6" rx="1" fill="#B3141B"/>
+  <rect x="45" y="69" width="9" height="6" rx="1" fill="#B3141B"/>
+  <rect x="59" y="69" width="9" height="6" rx="1" fill="#B3141B"/>
+  <rect x="73" y="69" width="13" height="6" rx="1" fill="#FFC72C"/>
+  <rect x="16" y="87" width="88" height="15" rx="3" fill="#FFFFFF"/>
+  <rect x="50" y="92" width="20" height="4" rx="2" fill="#B3141B"/>
+</svg>

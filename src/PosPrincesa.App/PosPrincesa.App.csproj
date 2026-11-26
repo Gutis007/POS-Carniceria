@@ -1,0 +1,36 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- D-105: icono del .exe (Explorador, acceso directo y barra de tareas). -->
+    <ApplicationIcon>Recursos\Iconos\pos.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Infraestructura solo se usa para registrar implementaciones en el contenedor DI. -->
+    <ProjectReference Include="..\PosPrincesa.Aplicacion\PosPrincesa.Aplicacion.csproj" />
+    <ProjectReference Include="..\PosPrincesa.Infraestructura\PosPrincesa.Infraestructura.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Atkinson Hyperlegible, SIL OFL 1.1 (ver Recursos/Fuentes/OFL.txt). Se incrusta: no depende de internet (RNF-14). -->
+    <Resource Include="Recursos\Fuentes\*.ttf" />
+    <!-- D-105: el mismo icono para la ventana. -->
+    <Resource Include="Recursos\Iconos\pos.ico" />
+    <!-- D-62: el PDF del estado de cuenta usa la misma fuente; QuestPDF la lee del disco. -->
+    <None Include="Recursos\Fuentes\*.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Recursos\Fuentes\OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+  </ItemGroup>
+
+</Project>

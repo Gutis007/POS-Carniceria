@@ -1,0 +1,212 @@
+﻿<UserControl x:Class="PosPrincesa.App.Vistas.PedidoEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PosPrincesa.App.VistasModelo"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:PedidoEditorViewModel}">
+    <!--
+        Pantallas 07 Nuevo pedido (nodo 2:10) y 07b Editar pedido (nodo 59:532). Teclado: F2 cliente,
+        Enter agrega, flechas en las sugerencias. Los precios los pone PedidoService (RN-19, P-01).
+    -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="16">
+            <Button Style="{StaticResource BotonEnlace}" HorizontalAlignment="Left" Content="‹  Volver a Inicio" Command="{Binding SalirCommand}" />
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,14">
+                <TextBlock Text="{Binding Titulo}" Style="{StaticResource TituloSeccion}" VerticalAlignment="Center" />
+                <Border Style="{StaticResource Chip}" Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding ChipFolio}" FontWeight="Bold" />
+                </Border>
+            </StackPanel>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="744*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="410*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <!-- Cliente -->
+                    <Border Style="{StaticResource Tarjeta}" Padding="16,12">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource BotonContorno}" Height="46" Margin="10,0,0,0" VerticalAlignment="Center"
+                                    Command="{Binding RepetirUltimoCommand}" Content="Repetir último pedido" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource BotonContorno}" Height="46" VerticalAlignment="Center"
+                                    Command="{Binding CambiarClienteCommand}" AutomationProperties.Name="Cambiar cliente">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Cambiar cliente" />
+                                    <Border Style="{StaticResource Tecla}"><TextBlock Text="F2" /></Border>
+                                </StackPanel>
+                            </Button>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Cliente" FontSize="13" Foreground="{StaticResource TextoSecundario}" />
+                                <TextBlock Text="{Binding Cliente}" FontSize="20" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Lista}" FontSize="13" Foreground="{StaticResource TextoSecundario}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Producto y cantidad -->
+                    <Border Style="{StaticResource Tarjeta}" Padding="16,12" Margin="0,12,0,0">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="0.55*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Producto" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                                    <TextBox x:Name="CampoProducto" Style="{StaticResource CampoBase}" Height="50" FontSize="19"
+                                             Text="{Binding ProductoTexto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Producto" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{Binding EtiquetaCantidad}" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                                    <TextBox x:Name="CampoCantidad" Style="{StaticResource CampoMonto}" Height="50" FontSize="24" FontWeight="Bold" TextAlignment="Right"
+                                             Text="{Binding CantidadTexto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Cantidad" />
+                                </StackPanel>
+                                <Button Grid.Column="4" Style="{StaticResource BotonResalte}" Height="50" VerticalAlignment="Bottom" Focusable="False"
+                                        Command="{Binding AgregarCommand}" AutomationProperties.Name="Agregar">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Agregar" FontSize="19" />
+                                        <Border Style="{StaticResource Tecla}" Background="{StaticResource TextoPrincipal}" TextElement.Foreground="{StaticResource Resalte}">
+                                            <TextBlock Text="Enter" />
+                                        </Border>
+                                    </StackPanel>
+                                </Button>
+                                <Popup Grid.Column="0" PlacementTarget="{Binding ElementName=CampoProducto}" Placement="Bottom" AllowsTransparency="True"
+                                       StaysOpen="True" Focusable="False"
+                                       IsOpen="{Binding Sugerencias.Count, Mode=OneWay, Converter={StaticResource HayElementos}}">
+                                    <Border Background="{StaticResource SuperficieSolida}" BorderBrush="{StaticResource BordeCampo}" BorderThickness="1"
+                                            CornerRadius="8" Padding="4" MinWidth="{Binding ActualWidth, ElementName=CampoProducto}">
+                                        <ListBox ItemsSource="{Binding Sugerencias}" SelectedItem="{Binding SugerenciaSeleccionada}" BorderThickness="0" Focusable="False">
+                                            <ListBox.ItemContainerStyle>
+                                                <Style TargetType="ListBoxItem">
+                                                    <Setter Property="Focusable" Value="False" />
+                                                    <Setter Property="Padding" Value="10,6" />
+                                                </Style>
+                                            </ListBox.ItemContainerStyle>
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:ProductoVentaViewModel}">
+                                                    <TextBlock Text="{Binding Nombre}" FontSize="18" FontWeight="Bold" />
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                            <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0" TextWrapping="Wrap"
+                                       Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Renglones -->
+                    <Border Style="{StaticResource Tarjeta}" Padding="0" Margin="0,12,0,0">
+                        <StackPanel>
+                            <Grid Background="{StaticResource Resalte}" Height="42" TextElement.FontWeight="Bold">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="40" /><ColumnDefinition Width="*" /><ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="110" /><ColumnDefinition Width="120" /><ColumnDefinition Width="64" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="#" Margin="16,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="Producto" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="2" Text="Cantidad" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="Precio" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="4" Text="Importe" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <TextBlock Style="{StaticResource TextoAyuda}" Margin="16,12" FontSize="15" Text="Todavía no hay productos en el pedido."
+                                       Visibility="{Binding Renglones.Count, Converter={StaticResource HayElementos}, ConverterParameter=Invertir}" />
+                            <ItemsControl ItemsSource="{Binding Renglones}" Focusable="False" AlternationCount="2">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:RenglonPedidoViewModel}">
+                                        <Border x:Name="Fila" Height="56" BorderBrush="{StaticResource Separador}" BorderThickness="0,0,0,1">
+                                            <Grid TextElement.FontSize="18" VerticalAlignment="Center">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="40" /><ColumnDefinition Width="*" /><ColumnDefinition Width="120" />
+                                                    <ColumnDefinition Width="110" /><ColumnDefinition Width="120" /><ColumnDefinition Width="64" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding Numero}" Foreground="{StaticResource TextoSecundario}" Margin="16,0,0,0" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Producto}" FontWeight="Bold" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Grid.Column="2" Text="{Binding Cantidad}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="3" Text="{Binding Precio}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="4" Text="{Binding Importe}" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                <Button Grid.Column="5" Style="{StaticResource BotonSecundario}" Width="42" Height="42" MinHeight="42" Padding="0"
+                                                        HorizontalAlignment="Center" AutomationProperties.Name="{Binding Producto, StringFormat=Quitar {0}}"
+                                                        ToolTip="Quitar este renglón"
+                                                        Command="{Binding DataContext.QuitarRenglonCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <Path Style="{StaticResource Icono}" Data="{StaticResource IconoQuitar}" Margin="0" />
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <Trigger Property="ItemsControl.AlternationIndex" Value="0">
+                                                <Setter TargetName="Fila" Property="Background" Value="{StaticResource FilaAlterna}" />
+                                            </Trigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <!-- Entrega -->
+                    <Border Style="{StaticResource Tarjeta}" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Text="Entrega" FontSize="19" FontWeight="Bold" />
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="110" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Fecha" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                                    <DatePicker SelectedDate="{Binding FechaEntrega}" Height="46" FontSize="17" VerticalContentAlignment="Center"
+                                                SelectedDateFormat="Short" AutomationProperties.Name="Fecha de entrega" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Hora" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                                    <TextBox Style="{StaticResource CampoBase}" Height="46" Text="{Binding HoraEntrega, UpdateSourceTrigger=PropertyChanged}"
+                                             AutomationProperties.Name="Hora de entrega" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="Nota (opcional)" Style="{StaticResource Etiqueta}" Margin="0,12,0,6" />
+                            <TextBox Style="{StaticResource CampoBase}" Height="74" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" Padding="12,8"
+                                     Text="{Binding Nota, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Nota del pedido" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Totales: los calcula PedidoService.Resumir -->
+                    <Border Style="{StaticResource Tarjeta}" Padding="0" Margin="0,12,0,0" ClipToBounds="True">
+                        <StackPanel>
+                            <StackPanel Margin="16,10" TextElement.FontSize="17">
+                                <DockPanel Margin="0,0,0,4"><TextBlock DockPanel.Dock="Right" Text="{Binding Resumen.Renglones}" /><TextBlock Text="Renglones" Foreground="{StaticResource TextoSecundario}" /></DockPanel>
+                                <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding TextoKilosPiezas}" /><TextBlock Text="Kilos · piezas" Foreground="{StaticResource TextoSecundario}" /></DockPanel>
+                            </StackPanel>
+                            <Border Background="{StaticResource Resalte}" Padding="16,8">
+                                <StackPanel>
+                                    <TextBlock Text="TOTAL" FontSize="16" FontWeight="Bold" />
+                                    <Viewbox HorizontalAlignment="Right" StretchDirection="DownOnly" Height="54">
+                                        <TextBlock Text="{Binding Resumen.Total}" FontSize="52" FontWeight="Bold" />
+                                    </Viewbox>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{Binding NotaPrecios}" FontSize="13" Foreground="{StaticResource TextoSecundario}" TextWrapping="Wrap" Margin="16,8,16,10" />
+                        </StackPanel>
+                    </Border>
+
+                    <Button Style="{StaticResource BotonPrincipal}" Height="58" Margin="0,12,0,0" Content="{Binding TextoGuardar}" Command="{Binding GuardarCommand}" />
+                    <Button Style="{StaticResource BotonContorno}" Height="46" Margin="0,10,0,0" Content="{Binding TextoSalir}" Command="{Binding SalirCommand}" />
+                    <Button Style="{StaticResource BotonContorno}" Height="46" Margin="0,10,0,0" Content="Cancelar pedido…" Background="{StaticResource AlertaFondo}"
+                            Command="{Binding CancelarPedidoCommand}"
+                            Visibility="{Binding EsNuevo, Converter={StaticResource BoolAVisibilidad}, ConverterParameter=Invertir}" />
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

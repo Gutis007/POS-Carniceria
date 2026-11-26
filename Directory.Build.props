@@ -1,0 +1,12 @@
+<Project>
+  <!-- Configuración común a todos los proyectos (CLAUDE.md, sección 12). -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+    <Authors>Enrique Xavier Marin Feliciano</Authors>
+    <Product>POS Carnicería Princesa</Product>
+    <NeutralLanguage>es-MX</NeutralLanguage>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,359 @@
+﻿<UserControl x:Class="PosPrincesa.App.Vistas.GastosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PosPrincesa.App.VistasModelo"
+             xmlns:v="clr-namespace:PosPrincesa.App.Vistas"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:GastosViewModel}">
+    <!-- Pantallas 08 Gastos (2:12), 08d Gastos del Cajero (75:1612) y 08b Retiros y otros ingresos (36:387).
+         Los totales los calcula GastoService. -->
+    <UserControl.Resources>
+        <Style TargetType="Button" x:Key="Pestana" BasedOn="{StaticResource BotonSecundario}">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="20,0" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style TargetType="Button" x:Key="PestanaGastos" BasedOn="{StaticResource Pestana}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding EnGastos}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Resalte}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource Resalte}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="Button" x:Key="PestanaRetiros" BasedOn="{StaticResource Pestana}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding EnRetiros}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource Resalte}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource Resalte}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="TextBlock" x:Key="Cifra">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="TextBlock" x:Key="SoloDueno">
+            <Setter Property="Text" Value="Solo el dueño" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{StaticResource TextoSecundario}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="10,0,0,0" />
+            <Setter Property="Visibility" Value="{Binding PuedeRecurrentesYRetiros, Converter={StaticResource BoolAVisibilidad}, ConverterParameter=Invertir}" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="16">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Gastos" Style="{StaticResource TituloSeccion}" VerticalAlignment="Center" />
+                <Button Style="{StaticResource PestanaGastos}" Margin="24,0,0,0" Content="Gastos del negocio" Command="{Binding VerGastosCommand}" />
+                <Button Style="{StaticResource PestanaRetiros}" Margin="10,0,0,0" Content="Retiros y otros ingresos"
+                        IsEnabled="{Binding PuedeRecurrentesYRetiros}" Command="{Binding VerRetirosCommand}" />
+                <TextBlock Text="Solo el dueño" FontSize="14" Foreground="{StaticResource TextoSecundario}" VerticalAlignment="Center" Margin="10,0,0,0" />
+            </StackPanel>
+
+            <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,12,0,0" TextWrapping="Wrap"
+                       Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+            <Border Style="{StaticResource Aviso}" Background="{StaticResource FilaAlterna}" Margin="0,12,0,0" HorizontalAlignment="Left"
+                    Visibility="{Binding Aviso, Converter={StaticResource NuloAVisibilidad}}">
+                <TextBlock Text="{Binding Aviso}" FontWeight="Bold" />
+            </Border>
+
+            <!-- ============ Gastos del negocio ============ -->
+            <Grid Margin="0,12,0,0" Visibility="{Binding EnGastos, Converter={StaticResource BoolAVisibilidad}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="703*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="451*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource Tarjeta}" Padding="18" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Registrar gasto" Style="{StaticResource TituloTarjeta}" />
+                        <DockPanel Margin="0,12,0,6">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource BotonEnlace}" Content="Editar categorías" FontSize="15" VerticalAlignment="Bottom" MinHeight="0" Padding="0"
+                                    Visibility="{Binding PuedeRecurrentesYRetiros, Converter={StaticResource BoolAVisibilidad}}"
+                                    Command="{Binding EditarCategoriasCommand}" />
+                            <TextBlock Text="Categoría" Style="{StaticResource Etiqueta}" VerticalAlignment="Bottom" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Categorias}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="3" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                                    <Button Style="{StaticResource BotonOpcion}" Height="48" Margin="0,0,8,8" Content="{Binding Texto}"
+                                            Command="{Binding DataContext.ElegirCategoriaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="243*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="413*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Monto" Style="{StaticResource Etiqueta}" />
+                                <TextBox Style="{StaticResource CampoMonto}" Height="48" FontSize="26" Margin="0,6,0,0"
+                                         Text="{Binding MontoTexto, UpdateSourceTrigger=PropertyChanged}"
+                                         v:Foco.Inicial="True" AutomationProperties.Name="Monto del gasto" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Forma de pago" Style="{StaticResource Etiqueta}" />
+                                <ItemsControl ItemsSource="{Binding Formas}" Focusable="False" Margin="0,6,0,0">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="3" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                                            <Button Style="{StaticResource BotonOpcion}" Height="48" Margin="0,0,8,0" Content="{Binding Texto}"
+                                                    Command="{Binding DataContext.ElegirFormaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Proveedor" Style="{StaticResource Etiqueta}" Margin="0,14,0,6" />
+                        <TextBox Style="{StaticResource CampoBase}" Height="48" Text="{Binding Proveedor, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Proveedor" />
+
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="243*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="413*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Comprobante (opcional)" Style="{StaticResource Etiqueta}" />
+                                <TextBox Style="{StaticResource CampoBase}" Height="48" Margin="0,6,0,0" Text="{Binding Comprobante, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Comprobante" ToolTip="Número de nota o factura" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Nota (opcional)" Style="{StaticResource Etiqueta}" />
+                                <TextBox Style="{StaticResource CampoBase}" Height="48" Margin="0,6,0,0" Text="{Binding Nota, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Nota" />
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <Button Style="{StaticResource BotonPrincipal}" Height="54" Padding="22,0" Content="Guardar gasto"
+                                    IsDefault="True" Command="{Binding GuardarGastoCommand}" />
+                            <TextBlock Text="{Binding QuienRegistra}" Foreground="{StaticResource TextoSecundario}" VerticalAlignment="Center" Margin="14,0,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Column="2">
+                    <!-- Gastos de hoy -->
+                    <Border Style="{StaticResource Tarjeta}" Padding="0">
+                        <StackPanel>
+                            <Border Style="{StaticResource EncabezadoTarjeta}">
+                                <TextBlock Text="Gastos de hoy" />
+                            </Border>
+                            <TextBlock Text="Todavía no hay gastos hoy." Style="{StaticResource TextoAyuda}" Margin="18,14"
+                                       Visibility="{Binding GastosHoy.Count, Converter={StaticResource HayElementos}, ConverterParameter=Invertir}" />
+                            <ItemsControl ItemsSource="{Binding GastosHoy}" AlternationCount="2" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:GastoHoyViewModel}">
+                                        <Border x:Name="Fila" Padding="16,10" BorderBrush="{StaticResource Separador}" BorderThickness="0,0,0,1">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Left" Text="{Binding Hora}" Width="58" Foreground="{StaticResource TextoSecundario}"
+                                                           Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" />
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Monto}" Style="{StaticResource Cifra}" />
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Categoria}" FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding Detalle}" FontSize="14" Foreground="{StaticResource TextoSecundario}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <Trigger Property="ItemsControl.AlternationIndex" Value="0">
+                                                <Setter TargetName="Fila" Property="Background" Value="{StaticResource FilaAlterna}" />
+                                            </Trigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Border Background="{StaticResource Resalte}" CornerRadius="0,0,9,9" Padding="16,10">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding TotalHoy}" Style="{StaticResource Cifra}" />
+                                        <TextBlock Text="Total de hoy" FontWeight="Bold" FontSize="18" />
+                                    </DockPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding EfectivoHoy}" Typography.NumeralAlignment="Tabular" />
+                                        <TextBlock Text="De la caja (efectivo)" FontSize="15" />
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Próximos gastos recurrentes (RF-46) -->
+                    <Border Style="{StaticResource Tarjeta}" Padding="0" Margin="0,16,0,0">
+                        <StackPanel>
+                            <Border Style="{StaticResource EncabezadoTarjeta}">
+                                <TextBlock Text="Próximos gastos recurrentes" />
+                            </Border>
+                            <TextBlock Text="No hay gastos recurrentes." Style="{StaticResource TextoAyuda}" Margin="18,14"
+                                       Visibility="{Binding Recurrentes.Count, Converter={StaticResource HayElementos}, ConverterParameter=Invertir}" />
+                            <ItemsControl ItemsSource="{Binding Recurrentes}" AlternationCount="2" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:RecurrenteViewModel}">
+                                        <Border x:Name="Fila" Padding="16,8" BorderBrush="{StaticResource Separador}" BorderThickness="0,0,0,1">
+                                            <DockPanel>
+                                                <!-- No está en el prototipo: P-05 pide confirmar el pago con el monto real. -->
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource BotonContorno}" Height="44" Padding="12,0" Margin="10,0,0,0" Content="Pagar"
+                                                        Visibility="{Binding DataContext.PuedeRecurrentesYRetiros, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolAVisibilidad}}"
+                                                        Command="{Binding DataContext.PagarRecurrenteCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" AutomationProperties.Name="{Binding Nombre, StringFormat='Pagar {0}'}" />
+                                                <Border x:Name="Pastilla" DockPanel.Dock="Right" Style="{StaticResource Chip}" Margin="10,0,0,0" VerticalAlignment="Center" Padding="10,3">
+                                                    <TextBlock Text="{Binding Cuando}" FontSize="14" />
+                                                </Border>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Monto}" Style="{StaticResource Cifra}" FontSize="16" />
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Nombre}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Fecha}" FontSize="14" Foreground="{StaticResource TextoSecundario}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <Trigger Property="ItemsControl.AlternationIndex" Value="0">
+                                                <Setter TargetName="Fila" Property="Background" Value="{StaticResource FilaAlterna}" />
+                                            </Trigger>
+                                            <DataTrigger Binding="{Binding EnAviso}" Value="True">
+                                                <Setter TargetName="Pastilla" Property="Background" Value="{StaticResource Resalte}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Vencido}" Value="True">
+                                                <Setter TargetName="Pastilla" Property="Background" Value="{StaticResource AlertaFondo}" />
+                                                <Setter TargetName="Pastilla" Property="TextElement.Foreground" Value="{StaticResource Alerta}" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <StackPanel Orientation="Horizontal" Margin="16,12,16,14">
+                                <Button Style="{StaticResource BotonContorno}" Height="46" Content="+ Gasto recurrente"
+                                        IsEnabled="{Binding PuedeRecurrentesYRetiros}" Command="{Binding NuevoRecurrenteCommand}" />
+                                <TextBlock Style="{StaticResource SoloDueno}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource TextoAyuda}" FontSize="14" Margin="0,14,0,0" TextWrapping="Wrap"
+                               Text="Los retiros del dueño no son gastos del negocio: se registran en Retiros y otros ingresos." />
+                </StackPanel>
+            </Grid>
+
+            <!-- ============ Retiros y otros ingresos (solo el Dueño, RF-41, RF-42) ============ -->
+            <Grid Margin="0,12,0,0" Visibility="{Binding EnRetiros, Converter={StaticResource BoolAVisibilidad}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="703*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="451*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource Tarjeta}" Padding="18" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Registrar movimiento de efectivo" Style="{StaticResource TituloTarjeta}" />
+                        <TextBlock Text="Tipo" Style="{StaticResource Etiqueta}" Margin="0,12,0,6" />
+                        <ItemsControl ItemsSource="{Binding TiposMovimiento}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                                    <Button Style="{StaticResource BotonOpcion}" Height="48" Margin="0,0,8,0" Content="{Binding Texto}"
+                                            Command="{Binding DataContext.ElegirTipoMovimientoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="309*" /><ColumnDefinition Width="18" /><ColumnDefinition Width="329*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Monto" Style="{StaticResource Etiqueta}" />
+                                <TextBox Style="{StaticResource CampoMonto}" Height="54" FontSize="26" Margin="0,6,0,0"
+                                         Text="{Binding MontoMovimientoTexto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Monto del movimiento" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Forma de pago" Style="{StaticResource Etiqueta}" />
+                                <Border Background="{StaticResource FondoApp}" CornerRadius="8" Height="54" Padding="14,0" Margin="0,6,0,0">
+                                    <TextBlock Text="Efectivo de la caja" FontWeight="Bold" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Siempre en efectivo: cambia el efectivo esperado del corte." FontSize="13" Foreground="{StaticResource TextoSecundario}"
+                                           TextWrapping="Wrap" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Motivo" Style="{StaticResource Etiqueta}" Margin="0,14,0,6" />
+                        <TextBox Style="{StaticResource CampoBase}" Height="48" Text="{Binding MotivoMovimiento, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="Motivo del movimiento" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <Button Style="{StaticResource BotonPrincipal}" Height="54" Padding="22,0" Content="Guardar movimiento"
+                                    Command="{Binding GuardarMovimientoCommand}" />
+                            <TextBlock Text="{Binding QuienRegistra}" Foreground="{StaticResource TextoSecundario}" VerticalAlignment="Center" Margin="14,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource TextoAyuda}" FontSize="14" Margin="0,12,0,0" TextWrapping="Wrap"
+                                   Text="Un retiro del dueño no es un gasto del negocio. Los dos movimientos quedan en la bitácora." />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource Tarjeta}" Padding="0">
+                        <StackPanel>
+                            <Border Style="{StaticResource EncabezadoTarjeta}">
+                                <TextBlock Text="Movimientos de hoy" />
+                            </Border>
+                            <TextBlock Text="Todavía no hay movimientos hoy." Style="{StaticResource TextoAyuda}" Margin="18,14"
+                                       Visibility="{Binding Movimientos.Count, Converter={StaticResource HayElementos}, ConverterParameter=Invertir}" />
+                            <ItemsControl ItemsSource="{Binding Movimientos}" AlternationCount="2" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:MovimientoHoyViewModel}">
+                                        <Border x:Name="Fila" Padding="16,10" BorderBrush="{StaticResource Separador}" BorderThickness="0,0,0,1">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Left" Text="{Binding Hora}" Width="58" Foreground="{StaticResource TextoSecundario}"
+                                                           Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" />
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Monto}" Style="{StaticResource Cifra}" />
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Tipo}" FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding Detalle}" FontSize="14" Foreground="{StaticResource TextoSecundario}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <Trigger Property="ItemsControl.AlternationIndex" Value="0">
+                                                <Setter TargetName="Fila" Property="Background" Value="{StaticResource FilaAlterna}" />
+                                            </Trigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Border Background="{StaticResource Resalte}" CornerRadius="0,0,9,9" Padding="16,12">
+                                <StackPanel>
+                                    <TextBlock Text="Afecta el corte de hoy" FontWeight="Bold" FontSize="17" />
+                                    <TextBlock Text="{Binding TurnoMovimientos}" FontSize="14" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,240 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:PosPrincesa.App.VistasModelo"
+                    xmlns:v="clr-namespace:PosPrincesa.App.Vistas">
+    <!-- Ventanas de Gastos: 08c Nuevo gasto recurrente (67:757) y Pagar gasto recurrente (P-05, no está en el prototipo). -->
+
+    <!-- Botones de opción en fila que se acomodan solos (categoría, frecuencia, aviso, forma de pago). -->
+    <DataTemplate x:Key="OpcionCompacta" DataType="{x:Type vm:OpcionViewModel}">
+        <Button Style="{StaticResource BotonOpcion}" Height="44" Padding="14,0" Margin="0,0,8,8" FontSize="15" Content="{Binding Texto}"
+                Command="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+    </DataTemplate>
+    <ItemsPanelTemplate x:Key="PanelEnFila">
+        <WrapPanel />
+    </ItemsPanelTemplate>
+
+    <!-- ============ 08c Nuevo gasto recurrente ============ -->
+    <DataTemplate DataType="{x:Type vm:GastoRecurrenteDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="712">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="60" Padding="22,0">
+                    <TextBlock Text="Nuevo gasto recurrente" FontSize="22" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="22,14,22,20">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="16" /><ColumnDefinition Width="168" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Nombre *" Style="{StaticResource Etiqueta}" />
+                            <TextBox Style="{StaticResource CampoBase}" Height="44" Margin="0,6,0,0" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}"
+                                     v:Foco.Inicial="True" AutomationProperties.Name="Nombre del gasto recurrente" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Monto *" Style="{StaticResource Etiqueta}" />
+                            <TextBox Style="{StaticResource CampoMonto}" Height="46" FontSize="18" Margin="0,6,0,0" TextAlignment="Left"
+                                     Text="{Binding MontoTexto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Monto" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Categoría *" Style="{StaticResource Etiqueta}" Margin="0,12,0,6" />
+                    <ItemsControl ItemsSource="{Binding Categorias}" Focusable="False" Tag="{Binding ElegirCategoriaCommand}"
+                                  ItemsPanel="{StaticResource PanelEnFila}" ItemTemplate="{StaticResource OpcionCompacta}" />
+
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="¿Cada cuánto?" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding Frecuencias}" Focusable="False" Tag="{Binding ElegirFrecuenciaCommand}"
+                                          ItemsPanel="{StaticResource PanelEnFila}" ItemTemplate="{StaticResource OpcionCompacta}" />
+                        </StackPanel>
+                        <!-- D-70: semanal = día de la semana; quincenal = 15 y último; mensual = día del mes. -->
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Día de pago" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding EsMensual, Converter={StaticResource BoolAVisibilidad}}">
+                                <TextBlock Text="Día" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBox Style="{StaticResource CampoBase}" Width="64" Height="44" Text="{Binding DiaMesTexto, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.Name="Día del mes" />
+                            </StackPanel>
+                            <TextBlock Text="El 15 y el último de cada mes" VerticalAlignment="Center" Height="44" Padding="0,11,0,0"
+                                       Visibility="{Binding EsQuincenal, Converter={StaticResource BoolAVisibilidad}}" />
+                            <ItemsControl ItemsSource="{Binding DiasSemana}" Focusable="False" Tag="{Binding ElegirDiaSemanaCommand}"
+                                          ItemsPanel="{StaticResource PanelEnFila}"
+                                          Visibility="{Binding EsSemanal, Converter={StaticResource BoolAVisibilidad}}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:OpcionViewModel}">
+                                        <Button Style="{StaticResource BotonOpcion}" Height="44" Width="50" Margin="0,0,4,4" FontSize="14" Content="{Binding Texto}"
+                                                Command="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" /><ColumnDefinition Width="16" /><ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Avisar" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding Avisos}" Focusable="False" Tag="{Binding ElegirAvisoCommand}"
+                                          ItemsPanel="{StaticResource PanelEnFila}" ItemTemplate="{StaticResource OpcionCompacta}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Forma de pago habitual" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding Formas}" Focusable="False" Tag="{Binding ElegirFormaCommand}"
+                                          ItemsPanel="{StaticResource PanelEnFila}" ItemTemplate="{StaticResource OpcionCompacta}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Proveedor (opcional)" Style="{StaticResource Etiqueta}" Margin="0,4,0,6" />
+                    <TextBox Style="{StaticResource CampoBase}" Height="44" Text="{Binding Proveedor, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="Proveedor" />
+                    <CheckBox Style="{StaticResource Casilla}" Margin="0,6,0,0" IsChecked="{Binding Aproximado}"
+                              Content="El monto puede variar (se muestra como aproximado)" FontSize="14" />
+
+                    <Border Background="{StaticResource Resalte}" CornerRadius="8" Padding="16,10" Margin="0,8,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel>
+                                <TextBlock Text="Primer aviso" FontSize="13" />
+                                <TextBlock Text="{Binding PrimerAviso}" FontWeight="Bold" FontSize="17" />
+                            </StackPanel>
+                            <StackPanel Margin="24,0,0,0">
+                                <TextBlock Text="Primer pago" FontSize="13" />
+                                <TextBlock Text="{Binding PrimerPago}" FontWeight="Bold" FontSize="17" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Aviso}" Margin="0,10,0,0">
+                        <TextBlock FontSize="14" TextWrapping="Wrap"
+                                   Text="Aparece en &quot;Próximos gastos recurrentes&quot;. No se registra solo: al pagarlo se confirma el monto real y queda como gasto del día." />
+                    </Border>
+                    <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="150" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource BotonPrincipal}" Height="52" IsDefault="True" Command="{Binding GuardarCommand}"
+                                AutomationProperties.Name="Guardar gasto recurrente">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Guardar gasto recurrente" />
+                                <Border Style="{StaticResource TeclaDialogo}"><TextBlock Text="Enter" /></Border>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2" Style="{StaticResource BotonContorno}" Height="52" IsCancel="True" Command="{Binding CancelarCommand}"
+                                AutomationProperties.Name="Cancelar">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Cancelar" />
+                                <Border Style="{StaticResource TeclaRoja}"><TextBlock Text="Esc" /></Border>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ============ Editar categorías de gasto (RF-44, D-75; no está en el prototipo) ============ -->
+    <DataTemplate DataType="{x:Type vm:CategoriasGastoDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="560">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="60" Padding="22,0">
+                    <TextBlock Text="Categorías de gasto" FontSize="22" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="22,14,22,20">
+                    <TextBlock FontSize="14" TextWrapping="Wrap" Foreground="{StaticResource TextoSecundario}"
+                               Text="Cambia el nombre o quita la marca de &quot;Activa&quot; a las que ya no uses. No se borran: los gastos que ya se guardaron conservan su categoría." />
+                    <ScrollViewer MaxHeight="380" VerticalScrollBarVisibility="Auto" Margin="0,12,0,0" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding Categorias}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:CategoriaEditableViewModel}">
+                                    <DockPanel Margin="0,0,0,8">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource BotonContorno}" Height="44" Padding="12,0" Margin="8,0,0,0" Content="Quitar"
+                                                Visibility="{Binding EsNueva, Converter={StaticResource BoolAVisibilidad}}"
+                                                Command="{Binding DataContext.QuitarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}" AutomationProperties.Name="Quitar categoría nueva" />
+                                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Casilla}" Margin="12,0,0,0" Content="Activa" IsChecked="{Binding Activa}"
+                                                  AutomationProperties.Name="{Binding Nombre, StringFormat='Activa: {0}'}" />
+                                        <TextBox Style="{StaticResource CampoBase}" Height="44" FontSize="16" Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}"
+                                                 AutomationProperties.Name="{Binding Nombre, StringFormat='Nombre de categoría {0}'}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <Button Style="{StaticResource BotonContorno}" Height="44" HorizontalAlignment="Left" Margin="0,4,0,0" Content="+ Agregar categoría"
+                            Command="{Binding AgregarCommand}" />
+                    <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="150" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource BotonPrincipal}" Height="52" IsDefault="True" Command="{Binding GuardarCommand}"
+                                AutomationProperties.Name="Guardar categorías">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Guardar categorías" />
+                                <Border Style="{StaticResource TeclaDialogo}"><TextBlock Text="Enter" /></Border>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2" Style="{StaticResource BotonContorno}" Height="52" IsCancel="True" Command="{Binding CancelarCommand}"
+                                AutomationProperties.Name="Cancelar">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Cancelar" />
+                                <Border Style="{StaticResource TeclaRoja}"><TextBlock Text="Esc" /></Border>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- ============ Pagar gasto recurrente (P-05) ============ -->
+    <DataTemplate DataType="{x:Type vm:PagarRecurrenteDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="520">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="60" Padding="22,0">
+                    <TextBlock Text="{Binding Titulo}" FontSize="22" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Border>
+                <StackPanel Margin="22,14,22,20">
+                    <TextBlock Text="{Binding Detalle}" FontSize="15" TextWrapping="Wrap" />
+                    <TextBlock Text="Monto pagado" Style="{StaticResource Etiqueta}" Margin="0,14,0,6" />
+                    <TextBox Style="{StaticResource CampoMonto}" Height="52" FontSize="26" Text="{Binding MontoTexto, UpdateSourceTrigger=PropertyChanged}"
+                             v:Foco.Inicial="True" AutomationProperties.Name="Monto pagado" />
+                    <TextBlock Text="Forma de pago" Style="{StaticResource Etiqueta}" Margin="0,14,0,6" />
+                    <ItemsControl ItemsSource="{Binding Formas}" Focusable="False" Tag="{Binding ElegirFormaCommand}"
+                                  ItemsPanel="{StaticResource PanelEnFila}" ItemTemplate="{StaticResource OpcionCompacta}" />
+                    <Border Style="{StaticResource Aviso}" Margin="0,6,0,0">
+                        <TextBlock FontSize="14" TextWrapping="Wrap"
+                                   Text="Queda como gasto de hoy en el turno abierto en la caja y en la bitácora. La fecha del siguiente pago se recorre sola." />
+                    </Border>
+                    <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0" TextWrapping="Wrap"
+                               Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="150" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource BotonPrincipal}" Height="52" IsDefault="True" Command="{Binding PagarCommand}"
+                                AutomationProperties.Name="Registrar pago">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Registrar pago" />
+                                <Border Style="{StaticResource TeclaDialogo}"><TextBlock Text="Enter" /></Border>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2" Style="{StaticResource BotonContorno}" Height="52" IsCancel="True" Command="{Binding CancelarCommand}"
+                                AutomationProperties.Name="Cancelar">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Cancelar" />
+                                <Border Style="{StaticResource TeclaRoja}"><TextBlock Text="Esc" /></Border>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>
