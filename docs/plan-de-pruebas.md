@@ -22,7 +22,7 @@ requisitos y un reporte de pruebas. Las pruebas existían antes que este plan; a
 funcionales (RF) y no funcionales (RNF) del SRS v1.3 y las decisiones técnicas que cambian el comportamiento
 (D-xx de `docs/decisiones.md`).
 
-**No se prueba**, porque está fuera de la versión 1 (CLAUDE.md, sección 14): inventario, báscula conectada, CFDI,
+**No se prueba**, porque está fuera de alcance (CLAUDE.md, sección 14; la báscula entró en la versión 2): inventario, CFDI,
 app móvil, nube, varias cajas, lealtad, venta en espera y contabilidad completa.
 
 ## 2. Estrategia: niveles de prueba
@@ -104,7 +104,7 @@ fecha, en el reporte de la sección 10.
 | M-07 | Tamaños de texto y botones a 100 % de escala; a 70 % sigue siendo legible; Ajustes solo ofrece los tamaños que caben y en ninguno se corta el menú | RNF-08, D-96, D-108 |
 | M-08 | Pantalla completa, F11 a ventana, Salir y Cerrar punto de venta | D-96, D-97, D-98 |
 | M-09 | Las tablas (Catálogo, Reportes) se reacomodan al cambiar el tamaño de la ventana | — |
-| M-10 | Las pestañas de categoría de Ventas muestran Favoritos primero | RF-09 |
+| M-10 | Sustituido por M-14 en la versión 2: las pestañas de categoría ahora están en la ventana "Buscar producto" (D-110) | RF-09 |
 | M-11 | Con un cliente en la venta aparece "Repetir última compra" y carga sus renglones con los precios de hoy | RF-15, D-102 |
 | M-12 | "¿Qué datos guarda?" se abre desde el inicio de sesión y desde Ajustes y muestra las carpetas reales | RF-68, RNF-27, D-103 |
 | M-13 | Ventas: escanear (o escribir el código y Enter) un producto por pieza agrega 1; uno por kilo abre la ventana de cantidad | D-109, D-110 |
@@ -178,7 +178,7 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | RF-06 | Permitir al Dueño crear, renombrar y ordenar las categorías de producto (por ejemplo Res, Ce… | Debe | Directa | `RF06_CategoriasSeOrdenanComoLasPoneElDueno` |
 | RF-07 | Conservar el historial de cambios de precio de cada producto con fecha, usuario, precio ante… | Debe | Directa | `RF07_CambioDePrecio_QuedaEnElHistorial_DelMasRecienteAlMasAntiguo` |
 | RF-08 | Ofrecer, en la configuración inicial, una plantilla editable de categorías y productos habit… | Debería | Indirecta | `D21_PlantillaCatalogo_TraeProductosSinPrecioYDesactivados`, `D21_PlantillaSoloSeOfreceAlDuenoConCatalogoVacio`, `D45_PlantillaCatalogo_QuedaAnotadaEnLaConfiguracion` |
-| RF-09 | Mostrar en la pantalla de Ventas pestañas por categoría con los productos como botones grand… | Debería | Indirecta | `RN01_CatalogoParaVenta_MuestraElPrecioDelClienteDeLaVenta`, Pestañas y botones: revisión manual en la App |
+| RF-09 | **Versión 2 (D-110):** las pestañas están en la ventana "Buscar producto" (F3), con ★ Favori… | Debería | Indirecta | `RN01_CatalogoParaVenta_MuestraElPrecioDelClienteDeLaVenta`, Pestañas y botones: revisión manual en la App |
 | RF-10 | Permitir ajustar los precios de varios productos por porcentaje y generar una lista de preci… | Podría | Indirecta | `P03_AjustePorPorcentaje_SoloCambiaPrecioNormal_YDejaHistorial`, Lista de precios impresa (D-76): sin prueba con impresora real (Q-34) |
 | RF-11 | Permitir al Dueño configurar tipos de cliente (por ejemplo precio normal, taquería, fondita)… | Debe | Indirecta | `RN01_PreciosPorTipo_ListaPropiaYPorcentaje`, `P04_CambiarTipoDeCliente_NoAlteraVentasEnCaptura` |
 | RF-12 | Permitir al Dueño y al Cajero registrar y editar clientes con nombre, tipo de cliente y telé… | Debe | Directa | `RF12_RN22_CajeroDaDeAltaYEdita_PeroNoCambiaElCredito` |
@@ -187,7 +187,7 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | RF-15 | Permitir cargar en una venta nueva los renglones de la última compra de un cliente. | Debería | Directa | `RF15_RepetirUltimaCompra_MismasCantidades_PreciosDeHoy_YOmiteLoQueYaNoSeVende` |
 | RF-16 | Registrar cada venta de mostrador en el momento de la venta, con uno o más renglones de prod… | Debe | Indirecta | `Prototipo_T0123_Taqueria_SeCobraConFolioYCambio`, `VentaT0123_SeGuardaYSeLeeIgual` |
 | RF-17 | Permitir seleccionar el cliente o el tipo de cliente al iniciar la venta y proponer el preci… | Debe | Directa | `RF17_OpcionesDeCliente_TiposYClientesActivos` |
-| RF-18 | Capturar la cantidad con teclado numérico (manual), en kilos con hasta tres decimales o en p… | Debe | Indirecta | RN12_* (8 pruebas de cantidad) |
+| RF-18 | **Versión 2 (D-110, D-111):** la cantidad se captura en la ventana de cantidad; por kilo la… | Debe | Indirecta | RN12_* (8 pruebas de cantidad) |
 | RF-19 | Permitir aplicar un descuento a la venta, por porcentaje o por monto, con motivo, y exigir l… | Debe | Indirecta | RN04_* (8 pruebas de descuento) |
 | RF-20 | Permitir cambiar manualmente el precio de un renglón solo a un usuario con permiso, dejando… | Debería | Directa | `RF20_PrecioManual_SiemprePidePinDelDueno` |
 | RF-21 | Registrar la forma de pago de la venta (efectivo, tarjeta, transferencia o crédito) y exigir… | Debe | Indirecta | `RN05_CreditoSinCliente_NoSeCobra`, `Cobro_EnEfectivoMenorQueElTotal_Falla`, `Cambio_LoCalculaElDominio`, `D50_BilletesDelCobro_SonFijos` |
@@ -323,7 +323,7 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | 2026-11-26 | M-14 búsqueda (F3, pestañas, 3 columnas, Enter) y M-15 sin báscula (aviso, importe estimado, Enter agrega) | Asistente, con datos de prueba | Cumple |
 | 2026-11-26 | M-16 Pedidos (código, búsqueda con precios del cliente y cantidad) y M-17 Ajustes → Báscula (sin báscula real) | Usuario (Enrique), con datos de prueba | Cumple |
 
-Pendientes de registrar: M-01, M-02, M-04, M-05, M-06, M-07 y M-10.
+Pendientes de registrar: M-01, M-02, M-04, M-05, M-06, M-07 y M-13.
 
 **Rendimiento:** los resultados de referencia, medidos en el equipo de desarrollo, están en
 `docs/prueba-de-concepto.md`. Falta repetirlos en el equipo real de la carnicería.

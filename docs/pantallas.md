@@ -18,7 +18,7 @@
 | 03d Venta a crédito | 57:747 | `VentaCreditoDialog` | Todos | RF-21, RF-34, RF-36 |
 | 03e Ventas · surtiendo pedido | 60:719 | `VentasView` (modo pedido) | Todos | RF-33 |
 | 03f Error: la impresora no responde | 75:1032 | `ErrorImpresoraDialog` | Todos | RF-29 |
-| 03g Error: cantidad no válida | 75:1237 | `VentasView` (validación) | Todos | RF-18, RN-12 |
+| 03g Error: cantidad no válida | 75:1237 | `CantidadDialog` (validación, versión 2) | Todos | RF-18, RN-12 |
 | 04 Reportes · Ventas | 2:6 | `ReportesView` (pestaña Ventas) | Dueño | RF-54 a RF-61 |
 | 04b Reportes · Gastos | 72:932 | `ReportesView` (Gastos) | Dueño | RF-54 |
 | 04c Reportes · Cuentas por cobrar | 72:1209 | `ReportesView` (Cuentas) | Dueño | RF-54, RF-37 |
@@ -93,3 +93,11 @@ En total son 46 pantallas y ventanas.
 - **Cuenta de Taquería Don Beto:** T-0101 tiene saldo de $420.00 y venció el 1 nov. T-0110 tiene $1,850.00 y vence el 7 nov. El saldo total es $2,270.00, con límite de $5,000.00 y plazo de 7 días. El abono de $1,000.00 del 30 oct se aplicó primero a T-0101.
 - **Fondita** usa 5 % menos que el precio normal: Bistec $185.00 queda en $175.75.
 - **Corte de caja de Ana:** fondo $500.00 + ventas en efectivo $6,240.00 + abonos $1,000.00 − gastos $1,130.00 − retiros $1,000.00 = esperado $5,610.00. Contó $5,560.00, así que faltan $50.00.
+
+## Ventanas nuevas de la versión 2 (sin pantalla en Figma)
+
+| Figma | Nodo | Vista WPF | Rol | RF principales |
+|---|---|---|---|---|
+| — Buscar producto (F3) | sin nodo (D-110) | `BuscarProductoDialog` | Todos | RF-09, RF-17 |
+| — Cantidad e importe estimado | sin nodo (D-110, D-111) | `CantidadDialog` | Todos | RF-16, RF-18, RN-02, RN-12 |
+| — Ajustes · Báscula | sin nodo (D-111) | `AjustesView` (tarjeta Báscula) | Dueño | RNF-21 |

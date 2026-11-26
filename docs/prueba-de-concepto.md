@@ -42,6 +42,11 @@ Los datos son ficticios (Don Chuy 1234, Ana 1111, Luis 2222). **No** se usan los
 
 ## 3. Resultados de referencia (computadora de desarrollo)
 
+> Estos resultados son de la **versión 1** (2026-11-23), cuando un renglón se agregaba escribiendo el producto y la
+> cantidad en la pantalla de Ventas. La **versión 2** (D-110) captura con F3 (búsqueda) y la ventana de cantidad, y
+> `medir.ps1` ya mide esos pasos. Falta repetir la medición de volumen (2 años) con la versión 2; ver el final de esta
+> sección.
+
 Equipo: Intel Core i5-1135G7 (4 núcleos, 8 hilos), 7.8 GB de RAM, disco SSD, Windows 11. Es de gama **media**, no media-baja: estos números son una referencia, no la prueba.
 Datos: 58,296 ventas en 730 días (18 MB). Fecha: 2026-11-23. Cada tiempo incluye de 50 a 100 ms de espera del guion.
 
@@ -67,6 +72,21 @@ Limitar los núcleos casi no cambia los tiempos: lo que pesa es la velocidad de 
 - **Reportes de un mes** con dos años de datos tarda de 0.76 a 0.89 s aquí. En un procesador más lento (por ejemplo un Celeron o un Pentium de hace años) o con disco mecánico, puede pasar de 1 s. RNF-01 habla de la pantalla de Ventas, que va muy sobrada (0.1 a 0.5 s); aun así conviene revisar Reportes si en el equipo real pasa de 1 s.
 - El arranque va muy por debajo de los 30 s, pero el primer arranque después de reiniciar la computadora (en frío) solo se puede medir en el equipo real.
 
+### Versión 2: revisión de la captura nueva (2026-11-26)
+
+Con `medir.ps1` actualizado, en la misma computadora, sin báscula y con datos **pequeños** (5 días, 23 ventas; no es la
+prueba de volumen):
+
+| Medición | Meta | Tiempo |
+|---|---|---|
+| F3 hasta ver la búsqueda | 1 s | 0.10 a 0.19 s |
+| Elegir (Enter) hasta ver la ventana de cantidad | 1 s | 0.07 a 0.09 s |
+| Agregar el renglón (Enter en la ventana de cantidad) | 1 s | 0.06 a 0.08 s |
+| Cobrar hasta ver "Venta cobrada" | 1 s | 0.26 s |
+
+Con báscula, la ventana de cantidad lee el peso al abrir (hasta 1.2 s si la báscula no contesta); eso solo se puede
+medir con la báscula real (Q-41).
+
 ## 4. Resultados en el equipo de la carnicería
 
 Equipo (marca, modelo, procesador, RAM, disco, versión de Windows): ________________________
@@ -76,7 +96,9 @@ Equipo (marca, modelo, procesador, RAM, disco, versión de Windows): ___________
 | Arranque en frío (primera vez después de reiniciar) | 30 s | | |
 | Arranque (segunda vez) | 30 s | | |
 | Entrar hasta ver Inicio | — | | |
-| Agregar un renglón | 1 s | | |
+| F3 hasta ver la búsqueda (versión 2) | 1 s | | |
+| Agregar un renglón (Enter en la ventana de cantidad) | 1 s | | |
+| Ventana de cantidad con la báscula: peso a la vista | 1 s | | |
 | Cobrar hasta ver "Venta cobrada" | 1 s | | |
 | Reportes: un mes completo | 1 s | | |
 

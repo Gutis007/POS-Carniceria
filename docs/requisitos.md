@@ -31,7 +31,7 @@ Resumen para consulta rápida. El documento completo está en `SRS_POS_Carniceri
 | RF-06 | Permitir al Dueño crear, renombrar y ordenar las categorías de producto (por ejemplo Res, Cerdo, Pollo, Salchichonería y Empaquetados) y eliminar solo las categorías que no tengan productos (RN-21). | Debe |
 | RF-07 | Conservar el historial de cambios de precio de cada producto con fecha, usuario, precio anterior y precio nuevo. | Debe |
 | RF-08 | Ofrecer, en la configuración inicial, una plantilla editable de categorías y productos habituales de Colima (categorías Res, Cerdo, Pollo, Salchichonería y Empaquetados; productos como chamorro, espinazo, pata, cecina, vísceras y carne molida). | Debería |
-| RF-09 | Mostrar en la pantalla de Ventas pestañas por categoría con los productos como botones grandes: la pestaña Favoritos, abierta al iniciar cada venta, con los más vendidos en orden descendente, y después las categorías en el orden que fije el Dueño; la búsqueda (F3) deberá abarcar todo el catálogo. | Debería |
+| RF-09 | **Versión 2 (D-110):** las pestañas están en la ventana "Buscar producto" (F3), con ★ Favoritos primero y columnas nombre, categoría y precio. Texto original: Mostrar en la pantalla de Ventas pestañas por categoría con los productos como botones grandes: la pestaña Favoritos, abierta al iniciar cada venta, con los más vendidos en orden descendente, y después las categorías en el orden que fije el Dueño; la búsqueda (F3) deberá abarcar todo el catálogo. | Debería |
 | RF-10 | Permitir ajustar los precios de varios productos por porcentaje y generar una lista de precios imprimible. | Podría |
 
 ### Módulo C. Clientes y tipos de cliente
@@ -50,7 +50,7 @@ Resumen para consulta rápida. El documento completo está en `SRS_POS_Carniceri
 |---|---|---|
 | RF-16 | Registrar cada venta de mostrador en el momento de la venta, con uno o más renglones de producto, cantidad (kilos o piezas), precio por unidad e importe. | Debe |
 | RF-17 | Permitir seleccionar el cliente o el tipo de cliente al iniciar la venta y proponer el precio de cada producto según la regla RN-01. | Debe |
-| RF-18 | Capturar la cantidad con teclado numérico (manual), en kilos con hasta tres decimales o en piezas como número entero según la unidad del producto, y rechazar cantidades iguales o menores que cero, con decimales en productos por pieza o mayores que el máximo configurado (RN-12). | Debe |
+| RF-18 | **Versión 2 (D-110, D-111):** la cantidad se captura en la ventana de cantidad; por kilo la toma la báscula si hay una, y si no se escribe. Texto original: Capturar la cantidad con teclado numérico (manual), en kilos con hasta tres decimales o en piezas como número entero según la unidad del producto, y rechazar cantidades iguales o menores que cero, con decimales en productos por pieza o mayores que el máximo configurado (RN-12). | Debe |
 | RF-19 | Permitir aplicar un descuento a la venta, por porcentaje o por monto, con motivo, y exigir la autorización del Dueño cuando exceda el límite configurado. | Debe |
 | RF-20 | Permitir cambiar manualmente el precio de un renglón solo a un usuario con permiso, dejando registro en la bitácora. | Debería |
 | RF-21 | Registrar la forma de pago de la venta (efectivo, tarjeta, transferencia o crédito) y exigir un cliente registrado cuando el pago sea a crédito. | Debe |
