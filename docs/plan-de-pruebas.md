@@ -321,6 +321,7 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | 2026-11-25 | M-11 Repetir última compra | Usuario (Enrique), con datos de prueba | Cumple |
 | 2026-11-25 | M-12 ¿Qué datos guarda? | Usuario (Enrique), con datos de prueba | Cumple |
 | 2026-11-26 | M-14 búsqueda (F3, pestañas, 3 columnas, Enter) y M-15 sin báscula (aviso, importe estimado, Enter agrega) | Asistente, con datos de prueba | Cumple |
+| 2026-11-26 | M-16 Pedidos (código, búsqueda con precios del cliente y cantidad) y M-17 Ajustes → Báscula (sin báscula real) | Usuario (Enrique), con datos de prueba | Cumple |
 
 Pendientes de registrar: M-01, M-02, M-04, M-05, M-06, M-07 y M-10.
 
