@@ -326,7 +326,9 @@ un requisito aparecen en la matriz como cobertura indirecta.
 Pendientes de registrar: M-01, M-02, M-04, M-05, M-06, M-07 y M-13.
 
 **Rendimiento:** los resultados de referencia, medidos en el equipo de desarrollo, están en
-`docs/prueba-de-concepto.md`. Falta repetirlos en el equipo real de la carnicería.
+`docs/prueba-de-concepto.md`. La versión 2 se midió con volumen (2 años, 58,308 ventas) el 2026-11-26 con 8 hilos,
+2 núcleos y 1 núcleo: todo cumple (respuesta de Ventas de 0.06 a 0.51 s, Reportes de un mes hasta 0.76 s, arranque
+hasta 6.6 s). Falta repetirlo en el equipo real de la carnicería y con la báscula real.
 
 Cada ejecución nueva se agrega aquí como una fila más, con su fecha, sin borrar las anteriores.
 
