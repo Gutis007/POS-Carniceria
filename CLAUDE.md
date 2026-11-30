@@ -22,7 +22,7 @@ Aplicación de escritorio para Windows que funciona sin internet. Es un punto de
 ### Fuentes de verdad (en este orden)
 
 1. **Este archivo.** Concentra las decisiones vigentes.
-2. `docs/SRS_POS_Carniceria_Princesa_v1.3.docx`: requisitos con identificadores RF, RNF, RN, HU y PA.
+2. `docs/SRS_POS_Carniceria_Princesa_v1.4.docx`: requisitos con identificadores RF, RNF, RN, HU y PA.
 3. `docs/requisitos.md`: lista resumida de RF, RNF y RN para consultar rápido.
 4. `docs/pantallas.md`: las 46 pantallas del prototipo en Figma, con su vista WPF de destino.
 5. Prototipo en Figma: https://www.figma.com/design/WGRT4WDsTOyEHqn03pDAzU. Usa datos ficticios. Es la referencia visual vigente.
@@ -32,7 +32,7 @@ Si encuentras una contradicción entre fuentes, **no la resuelvas en silencio**.
 
 ### Estado del proyecto
 
-- El SRS v1.3 está **sin validar en campo**: no se ha entrevistado al carnicero real (puerta G1 pendiente). Las reglas pueden cambiar.
+- El SRS v1.4 está **sin validar en campo**: no se ha entrevistado al carnicero real (puerta G1 pendiente). Las reglas pueden cambiar.
 - Escribe el código para que cambiar una regla de negocio toque un solo lugar del dominio.
 
 ---
@@ -88,11 +88,16 @@ Antes de dar por terminada una tarea: `dotnet build` sin advertencias y `dotnet 
 PosPrincesa.sln
 CLAUDE.md
 docs/
-  SRS_POS_Carniceria_Princesa_v1.3.docx
+  README.md                     ← índice de documentos y su estado (MoProSoft / ISO/IEC 29110)
+  SRS_POS_Carniceria_Princesa_v1.4.docx
   requisitos.md
   pantallas.md
   decisiones.md                 ← bitácora de decisiones técnicas (créala y mantenla)
   plan-de-pruebas.md            ← estrategia, matriz de trazabilidad y reporte de pruebas (MoProSoft / ISO/IEC 29110)
+  pendientes.md                 ← preguntas abiertas (Q-xx)
+  diseno-de-software.docx       ← arquitectura, componentes, datos y flujos
+  guia-de-operacion.docx        ← instalación, configuración, respaldos y problemas comunes
+  prueba-de-concepto.md         ← mediciones de arranque y respuesta (paso 12)
 src/
   PosPrincesa.Dominio/          ← sin dependencias externas
     Entidades/                  Venta, RenglonVenta, Pedido, Cliente, Producto, ...
@@ -144,7 +149,7 @@ tests/
 
 ## 5. Modelo de dominio
 
-Basado en el diagrama de clases de Lucidchart, con los cambios del SRS v1.3 y del prototipo.
+Basado en el diagrama de clases de Lucidchart, con los cambios del SRS v1.4 y del prototipo.
 
 | Entidad | Datos clave | Notas |
 |---|---|---|

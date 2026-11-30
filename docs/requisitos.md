@@ -1,6 +1,17 @@
-# Requisitos (resumen del SRS v1.3)
+# Requisitos (resumen del SRS v1.4)
 
-Resumen para consulta rápida. El documento completo está en `SRS_POS_Carniceria_Princesa_v1.3.docx`. Prioridad: Debe / Debería / Podría.
+| Dato | Valor |
+|---|---|
+| Identificador | POS-REQ |
+| Versión del documento | 1.4 (resumen del SRS v1.4: versiones 1.0 y 2 del sistema) |
+| Fecha | 2026-11-30 |
+| Autor | Enrique Xavier Marin Feliciano |
+| Estado | Vigente; **sin validar en campo** (puerta G1 pendiente) |
+| Producto de trabajo | Especificación de requisitos (resumen) (MoProSoft / ISO/IEC 29110; índice en `README.md`) |
+
+Antes del 2026-11-26 el proyecto no estaba en Git; desde esa fecha el historial detallado de cada cambio está en Git (`git log -- <archivo>`).
+
+Resumen para consulta rápida. El documento completo está en `SRS_POS_Carniceria_Princesa_v1.4.docx`. Prioridad: Debe / Debería / Podría.
 
 ## Objetivos
 
@@ -31,7 +42,7 @@ Resumen para consulta rápida. El documento completo está en `SRS_POS_Carniceri
 | RF-06 | Permitir al Dueño crear, renombrar y ordenar las categorías de producto (por ejemplo Res, Cerdo, Pollo, Salchichonería y Empaquetados) y eliminar solo las categorías que no tengan productos (RN-21). | Debe |
 | RF-07 | Conservar el historial de cambios de precio de cada producto con fecha, usuario, precio anterior y precio nuevo. | Debe |
 | RF-08 | Ofrecer, en la configuración inicial, una plantilla editable de categorías y productos habituales de Colima (categorías Res, Cerdo, Pollo, Salchichonería y Empaquetados; productos como chamorro, espinazo, pata, cecina, vísceras y carne molida). | Debería |
-| RF-09 | **Versión 2 (D-110):** las pestañas están en la ventana "Buscar producto" (F3), con ★ Favoritos primero y columnas nombre, categoría y precio. Texto original: Mostrar en la pantalla de Ventas pestañas por categoría con los productos como botones grandes: la pestaña Favoritos, abierta al iniciar cada venta, con los más vendidos en orden descendente, y después las categorías en el orden que fije el Dueño; la búsqueda (F3) deberá abarcar todo el catálogo. | Debería |
+| RF-09 | Mostrar, en la ventana "Buscar producto" (F3) de Ventas y Pedidos, pestañas por categoría con los productos en tres columnas (nombre, categoría y precio del cliente, RN-01): ★ Favoritos primero, con los más vendidos en orden descendente (ver Q-44), una pestaña con todos y después las categorías en el orden que fije el Dueño; lo que se escriba busca en todo el catálogo (RN-16). | Debería |
 | RF-10 | Permitir ajustar los precios de varios productos por porcentaje y generar una lista de precios imprimible. | Podría |
 
 ### Módulo C. Clientes y tipos de cliente
@@ -50,7 +61,7 @@ Resumen para consulta rápida. El documento completo está en `SRS_POS_Carniceri
 |---|---|---|
 | RF-16 | Registrar cada venta de mostrador en el momento de la venta, con uno o más renglones de producto, cantidad (kilos o piezas), precio por unidad e importe. | Debe |
 | RF-17 | Permitir seleccionar el cliente o el tipo de cliente al iniciar la venta y proponer el precio de cada producto según la regla RN-01. | Debe |
-| RF-18 | **Versión 2 (D-110, D-111):** la cantidad se captura en la ventana de cantidad; por kilo la toma la báscula si hay una, y si no se escribe. Texto original: Capturar la cantidad con teclado numérico (manual), en kilos con hasta tres decimales o en piezas como número entero según la unidad del producto, y rechazar cantidades iguales o menores que cero, con decimales en productos por pieza o mayores que el máximo configurado (RN-12). | Debe |
+| RF-18 | Capturar la cantidad en una ventana que muestre el importe estimado: en kilos, con hasta tres decimales, tomada de la báscula si hay una (RF-71) o escrita; en piezas, como número entero; y rechazar cantidades iguales o menores que cero, con decimales en productos por pieza o mayores que el máximo configurado (RN-12). | Debe |
 | RF-19 | Permitir aplicar un descuento a la venta, por porcentaje o por monto, con motivo, y exigir la autorización del Dueño cuando exceda el límite configurado. | Debe |
 | RF-20 | Permitir cambiar manualmente el precio de un renglón solo a un usuario con permiso, dejando registro en la bitácora. | Debería |
 | RF-21 | Registrar la forma de pago de la venta (efectivo, tarjeta, transferencia o crédito) y exigir un cliente registrado cuando el pago sea a crédito. | Debe |
@@ -141,6 +152,9 @@ Resumen para consulta rápida. El documento completo está en `SRS_POS_Carniceri
 | RF-66 | Permitir cargar el logo del negocio desde Ajustes y mostrarlo como fondo de todas las pantallas con una opacidad aproximada del 37%, sin impedir la lectura ni recibir clics. | Debe |
 | RF-67 | Permitir al Dueño configurar el nombre del negocio, el límite de descuento, el umbral de Por vencer, el máximo de kilos por renglón y los datos del ticket. | Debe |
 | RF-68 | Incluir una pantalla de ayuda que explique qué datos se guardan, dónde y quién los ve, sin prometer ocultar información a ninguna autoridad. | Debe |
+| RF-69 | Permitir al Dueño y al Cajero asignar, cambiar o quitar un código de barras opcional a cualquier producto (kilo o pieza), de 1 a 48 caracteres sin espacios ni acentos y sin repetirse, con registro en la bitácora; en Catálogo el lector abre el producto con ese código. | Por confirmar (Q-43) |
+| RF-70 | Capturar los renglones de Ventas y Pedidos con un campo Código de barras y el botón Buscar producto (F3): el código de un producto por pieza agrega una pieza (o suma una a su renglón) y el de uno por kilo abre la ventana de cantidad; elegir en la búsqueda abre la ventana de cantidad con el importe estimado. | Por confirmar (Q-43) |
+| RF-71 | Permitir solo al Dueño configurar una báscula por puerto serie (puerto o Sin báscula, velocidad y comando), probarla sin guardar y registrar el cambio en la bitácora; la ventana de cantidad lee el peso al abrir y con F2, avisa si no es estable o no responde y deja escribir los kilos. | Por confirmar (Q-43) |
 
 ## Requisitos no funcionales
 
@@ -166,7 +180,7 @@ Resumen para consulta rápida. El documento completo está en `SRS_POS_Carniceri
 | RNF-18 | Portabilidad | Ejecutarse en Windows 10 o superior (supuesto aceptado, PA-11). |
 | RNF-19 | Portabilidad | Funcionar con fluidez en una computadora de gama media-baja; los mínimos de procesador, memoria y almacenamiento se fijarán en la prueba de concepto (E-23). |
 | RNF-20 | Mantenibilidad | Separar presentación, lógica de aplicación, dominio y almacenamiento, de modo que las reglas de precio y de descuento no dependan de las pantallas. |
-| RNF-21 | Mantenibilidad | Aislar la fuente del peso (teclado en la versión 1) detrás de una interfaz reemplazable, para sumar una báscula en una fase posterior sin rehacer la venta. **Versión 2:** báscula por puerto serie detrás de `IFuentePeso` (D-111). |
+| RNF-21 | Mantenibilidad | Aislar la fuente del peso detrás de una interfaz reemplazable, para cambiar de báscula sin rehacer la venta. En la versión 1.0 la cantidad se escribe; en la versión 2 se lee de una báscula por puerto serie (RF-71) y, sin báscula, se escribe. |
 | RNF-22 | Mantenibilidad | Definir los colores como recursos con nombre de rol y las pantallas deberán usar solo esos nombres. |
 | RNF-23 | Datos | Calcular y almacenar los importes con aritmética decimal exacta, sin errores de redondeo por punto flotante. |
 | RNF-24 | Datos | Almacenar las fechas y horas en UTC y mostrarlas en hora local. |

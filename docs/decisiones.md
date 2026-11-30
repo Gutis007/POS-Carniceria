@@ -1,5 +1,16 @@
 ﻿# Decisiones técnicas y de negocio
 
+| Dato | Valor |
+|---|---|
+| Identificador | POS-DEC |
+| Versión del documento | Se actualiza con cada decisión (última: D-114) |
+| Fecha | 2026-11-30 |
+| Autor | Enrique Xavier Marin Feliciano |
+| Estado | Vigente; solo se agregan entradas |
+| Producto de trabajo | Registro de decisiones y solicitudes de cambio (MoProSoft / ISO/IEC 29110; índice en `README.md`) |
+
+Antes del 2026-11-26 el proyecto no estaba en Git; desde esa fecha el historial detallado de cada cambio está en Git (`git log -- <archivo>`).
+
 Registro en orden de fecha. Cada entrada lleva: fecha, decisión, motivo y quién la tomó. No borres entradas: si una decisión cambia, agrega una nueva que la sustituya.
 
 | Fecha | ID | Decisión | Motivo | Quién |
@@ -116,3 +127,5 @@ Registro en orden de fecha. Cada entrada lleva: fecha, decisión, motivo y quié
 | 2026-11-26 | D-110 | **Nueva captura en Ventas y Pedidos**: en lugar de los campos Producto y Cantidad hay un campo **Código de barras** y un botón **[Buscar producto…]** (F3). Escanear (o escribir el código y Enter) un producto **por pieza agrega 1** (si ya está, suma 1 a su renglón); uno **por kilo abre la ventana de cantidad**. La búsqueda es una ventana con las **pestañas de categoría** (★ Favoritos, Todos y cada categoría) y tres columnas: **nombre, categoría y precio** del cliente de la venta o del pedido (RN-01); escribir busca en todo el catálogo (RN-16). Al elegir se abre la **ventana de cantidad** con el **importe estimado**, que calcula el servicio (`VentaService.EstimarAsync`, RN-02, RN-12). En Pedidos los precios son los del cliente del pedido; un renglón ya guardado conserva su precio (RN-19, P-01) y cambiar un precio sigue pidiendo el PIN del dueño solo en Ventas (RF-20), porque en Pedidos no se cambian precios | Respuestas del usuario (puntos 4, 5 y 7) | Usuario |
 | 2026-11-26 | D-111 | **Báscula por puerto serie** (versión 2) con su propio protocolo, con `System.IO.Ports` 10.0.15 (Microsoft, MIT) en Infraestructura. En Ajustes → Báscula el Dueño elige **puerto** (o "Sin báscula"), **velocidad** (1200 a 115200; 9600 de inicio) y el **comando para pedir el peso** (vacío si la báscula lo manda sola; `\r`, `\n` y `\xHH` para caracteres especiales), y puede **Probar** sin guardar; el cambio va a la bitácora. Se entiende un renglón con un número y unidad (kg, g, lb, oz; coma o punto); "US" o "M" marcan peso inestable. En la ventana de cantidad el peso se lee al abrir y cada 0.7 s hasta que el cajero escribe a mano; F2 pesa otra vez. Sin báscula o si falla, se avisa y los kilos se escriben. **No se ha probado con la báscula real** (Q-41) | Respuestas del usuario: "serial con su propio protocolo", "System.IO.Ports" | Usuario |
 | 2026-11-26 | D-112 | **Versión 2**: la báscula sale de "fuera de alcance" (CLAUDE.md, sección 14) y RNF-21 se cumple con una báscula real detrás de `IFuentePeso`. El trabajo se hace en la rama `2.0` del repositorio Git local | Respuesta del usuario: "It's now Version 2. Update it." | Usuario |
+| 2026-11-30 | D-113 | **Documentación según MoProSoft / ISO/IEC 29110**: cada documento de `docs/` lleva un bloque de control (identificador, versión, fecha, autor y estado), y `docs/README.md` es el índice de productos de trabajo con su estado. Se agregan `diseno-de-software.docx` y `guia-de-operacion.docx` (en Word, con tabla de contenido, como el SRS) y el SRS recibe su tabla de contenido automática (revisión 1.3.1, sin cambios en los requisitos). | Revisión de la documentación contra la norma que ya sigue `plan-de-pruebas.md`; faltaban el diseño, la guía de operación y el control de versiones de cada documento | Usuario (pidió la revisión) y asistente |
+| 2026-11-30 | D-114 | **SRS v1.4** (`SRS_POS_Carniceria_Princesa_v1.4.docx`, sustituye al v1.3): incorpora la versión 2 del sistema con tres requisitos nuevos, RF-69 (código de barras, D-100 y D-109), RF-70 (captura con código, Buscar producto y ventana de cantidad, D-110) y RF-71 (báscula por puerto serie, D-111), y cambia el texto de RF-09, RF-18, RF-26 y RNF-21, el alcance (1.1, 1.2 y 2.5), la tabla de permisos (2.3), la interfaz (3.3.1 y 3.3.2), la sección 6 y la matriz de trazabilidad. Las tablas de cambios de versiones anteriores no se tocan. La prioridad de los nuevos queda por confirmar (Q-43) y la regla de Favoritos se deja como estaba (Q-44) | El SRS todavía describía la versión 1 | Usuario |

@@ -1,5 +1,16 @@
 ﻿# Prueba de concepto (paso 12)
 
+| Dato | Valor |
+|---|---|
+| Identificador | POS-PDC |
+| Versión del documento | 1.1 (versión 2 del sistema) |
+| Fecha | 2026-11-30 |
+| Autor | Enrique Xavier Marin Feliciano |
+| Estado | Vigente; falta medir en el equipo de la carnicería |
+| Producto de trabajo | Resultados de verificación (rendimiento) (MoProSoft / ISO/IEC 29110; índice en `README.md`) |
+
+Antes del 2026-11-26 el proyecto no estaba en Git; desde esa fecha el historial detallado de cada cambio está en Git (`git log -- <archivo>`).
+
 Objetivo (CLAUDE.md, sección 13): comprobar en un equipo de gama media-baja que la App cumple con:
 
 - **arranque**: Inicio en 30 s o menos (RNF-03);

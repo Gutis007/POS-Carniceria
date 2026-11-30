@@ -1,5 +1,16 @@
 # Pantallas del prototipo y vistas WPF
 
+| Dato | Valor |
+|---|---|
+| Identificador | POS-PAN |
+| Versión del documento | 1.1 (versión 2 del sistema) |
+| Fecha | 2026-11-30 |
+| Autor | Enrique Xavier Marin Feliciano |
+| Estado | Vigente para la rama `2.0` |
+| Producto de trabajo | Diseño de software: interfaz de usuario (MoProSoft / ISO/IEC 29110; índice en `README.md`) |
+
+Antes del 2026-11-26 el proyecto no estaba en Git; desde esa fecha el historial detallado de cada cambio está en Git (`git log -- <archivo>`).
+
 - Prototipo: https://www.figma.com/design/WGRT4WDsTOyEHqn03pDAzU (página "Prototipo"). Usa datos ficticios.
 - Para abrir un nodo, agrega `?node-id=` al enlace con el id cambiando `:` por `-`. Ejemplo: `2:5` se escribe `node-id=2-5`.
 - Vista: `*View` es una pantalla completa y `*Dialog` es una ventana sobre otra pantalla, con fondo oscurecido.
