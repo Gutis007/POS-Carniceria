@@ -484,3 +484,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Skills de Claude (herramientas locales, no son parte del POS)
+.agents/
+.claude/skills/
