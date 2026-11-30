@@ -3,6 +3,10 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
+# claude
+.agents
+.claude/skills
+
 # dotenv files
 .env
 
