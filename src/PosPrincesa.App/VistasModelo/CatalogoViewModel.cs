@@ -265,11 +265,6 @@ public sealed partial class CatalogoViewModel(IEjecutorServicios ejecutor, IDial
         {
             guardado = await dialogos.MostrarAsync(new ProductoEditorDialogViewModel(ejecutor, _catalogo, producto));
         }
-        else if (producto.Unidad != UnidadVenta.Pieza)
-        {
-            Mensaje = $"{producto.Nombre} se vende por kilo: no lleva código de barras. Solo el dueño cambia los demás datos.";
-            return;
-        }
         else
         {
             Mensaje = null;

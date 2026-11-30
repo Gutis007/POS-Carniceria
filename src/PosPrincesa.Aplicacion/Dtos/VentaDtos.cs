@@ -28,7 +28,17 @@ public sealed record EstadoVentaDto(
 public sealed record CobroDto(int VentaId, Folio Folio, Dinero Total, FormaPago FormaPago, Dinero Recibido, Dinero Cambio, bool TicketImpreso, string? AvisoImpresion);
 
 /// <summary>Botón de producto en Ventas, con el precio que le toca al cliente de la venta (RN-01).</summary>
-public sealed record ProductoVentaDto(int Id, string Nombre, int CategoriaId, UnidadVenta Unidad, Dinero Precio, bool Favorito);
+/// <summary>Producto para vender; <see cref="Precio"/> es el del cliente de la venta (RN-01). <see cref="Categoria"/>: D-110.</summary>
+public sealed record ProductoVentaDto(int Id, string Nombre, int CategoriaId, UnidadVenta Unidad, Dinero Precio, bool Favorito, string Categoria = "");
+
+/// <summary>
+/// D-110: resultado de escanear en Ventas. Un producto por pieza se agrega solo (<see cref="Estado"/>); uno por kilo
+/// pide la cantidad (<see cref="PideCantidad"/>), que se pesa en la ventana de cantidad.
+/// </summary>
+public sealed record EscaneoVentaDto(EstadoVentaDto? Estado, ProductoVentaDto? PideCantidad);
+
+/// <summary>D-110: lo que muestra la ventana de cantidad: la cantidad válida, el precio por unidad y el importe estimado (RN-02).</summary>
+public sealed record EstimacionRenglonDto(Cantidad Cantidad, Dinero PrecioUnitario, Dinero Importe);
 
 public sealed record CategoriaVentaDto(int Id, string Nombre, int Productos);
 

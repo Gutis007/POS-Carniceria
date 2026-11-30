@@ -48,57 +48,23 @@
                         </DockPanel>
                     </Border>
 
-                    <!-- Producto y cantidad -->
+                    <!-- D-110: "Código de barras" y [Buscar producto…] (F3), como en Ventas. -->
                     <Border Style="{StaticResource Tarjeta}" Padding="16,12" Margin="0,12,0,0">
                         <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="12" />
-                                    <ColumnDefinition Width="0.55*" />
-                                    <ColumnDefinition Width="12" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Producto" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
-                                    <TextBox x:Name="CampoProducto" Style="{StaticResource CampoBase}" Height="50" FontSize="19"
-                                             Text="{Binding ProductoTexto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Producto" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Text="{Binding EtiquetaCantidad}" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
-                                    <TextBox x:Name="CampoCantidad" Style="{StaticResource CampoMonto}" Height="50" FontSize="24" FontWeight="Bold" TextAlignment="Right"
-                                             Text="{Binding CantidadTexto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Cantidad" />
-                                </StackPanel>
-                                <Button Grid.Column="4" Style="{StaticResource BotonResalte}" Height="50" VerticalAlignment="Bottom" Focusable="False"
-                                        Command="{Binding AgregarCommand}" AutomationProperties.Name="Agregar">
+                            <TextBlock Text="Código de barras" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource BotonResalte}" Height="50" Padding="16,0" Margin="12,0,0,0" Focusable="False"
+                                        Command="{Binding BuscarProductoCommand}" AutomationProperties.Name="Buscar producto">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="Agregar" FontSize="19" />
+                                        <TextBlock Text="Buscar producto…" FontSize="19" />
                                         <Border Style="{StaticResource Tecla}" Background="{StaticResource TextoPrincipal}" TextElement.Foreground="{StaticResource Resalte}">
-                                            <TextBlock Text="Enter" />
+                                            <TextBlock Text="F3" />
                                         </Border>
                                     </StackPanel>
                                 </Button>
-                                <Popup Grid.Column="0" PlacementTarget="{Binding ElementName=CampoProducto}" Placement="Bottom" AllowsTransparency="True"
-                                       StaysOpen="True" Focusable="False"
-                                       IsOpen="{Binding Sugerencias.Count, Mode=OneWay, Converter={StaticResource HayElementos}}">
-                                    <Border Background="{StaticResource SuperficieSolida}" BorderBrush="{StaticResource BordeCampo}" BorderThickness="1"
-                                            CornerRadius="8" Padding="4" MinWidth="{Binding ActualWidth, ElementName=CampoProducto}">
-                                        <ListBox ItemsSource="{Binding Sugerencias}" SelectedItem="{Binding SugerenciaSeleccionada}" BorderThickness="0" Focusable="False">
-                                            <ListBox.ItemContainerStyle>
-                                                <Style TargetType="ListBoxItem">
-                                                    <Setter Property="Focusable" Value="False" />
-                                                    <Setter Property="Padding" Value="10,6" />
-                                                </Style>
-                                            </ListBox.ItemContainerStyle>
-                                            <ListBox.ItemTemplate>
-                                                <DataTemplate DataType="{x:Type vm:ProductoVentaViewModel}">
-                                                    <TextBlock Text="{Binding Nombre}" FontSize="18" FontWeight="Bold" />
-                                                </DataTemplate>
-                                            </ListBox.ItemTemplate>
-                                        </ListBox>
-                                    </Border>
-                                </Popup>
-                            </Grid>
+                                <TextBox x:Name="CampoCodigo" Style="{StaticResource CampoBase}" Height="50" FontSize="19"
+                                         Text="{Binding CodigoTexto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Código de barras" />
+                            </DockPanel>
                             <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,10,0,0" TextWrapping="Wrap"
                                        Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
                         </StackPanel>

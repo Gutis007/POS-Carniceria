@@ -128,7 +128,7 @@ public sealed class VentasTests : IDisposable
     }
 
     [Fact]
-    public async Task D100_Escanear_AgregaUnaPieza_YElSegundoSumaAlMismoRenglon()
+    public async Task D110_EscanearPorPieza_AgregaUna_YElSegundoSumaAlMismoRenglon()
     {
         await AsignarCodigoASalchichaAsync();
         using var op = _entorno.NuevaOperacion();
@@ -140,10 +140,51 @@ public sealed class VentasTests : IDisposable
         var segundo = await op.Ventas.AgregarPorCodigoAsync(" 7501234567890 ");
         Assert.True(segundo.EsExito, segundo.MensajeError);
 
-        Assert.Equal(2, segundo.Valor.Renglones.Count);
-        var salchicha = segundo.Valor.Renglones[1];
+        Assert.Null(segundo.Valor.PideCantidad);
+        Assert.Equal(2, segundo.Valor.Estado!.Renglones.Count);
+        var salchicha = segundo.Valor.Estado.Renglones[1];
         Assert.Equal(2m, salchicha.Cantidad.Valor);
         Assert.Equal(P(90m), salchicha.Importe);
+    }
+
+    [Fact]
+    public async Task D110_EscanearPorKilo_NoAgrega_PideLaCantidadConElPrecioDelCliente()
+    {
+        using var op = _entorno.NuevaOperacion();
+        Assert.True((await op.Catalogo.AsignarCodigoBarrasAsync(_productos["Bistec"], "B1")).EsExito); // D-109: también por kilo.
+        Assert.True((await op.Ventas.NuevaVentaAsync(null, TaqueriaId)).EsExito);
+
+        var escaneo = await op.Ventas.AgregarPorCodigoAsync("b1");
+        Assert.True(escaneo.EsExito, escaneo.MensajeError);
+        Assert.Null(escaneo.Valor.Estado);
+        var producto = escaneo.Valor.PideCantidad!;
+        Assert.Equal(("Bistec", P(175m), "Res"), (producto.Nombre, producto.Precio, producto.Categoria)); // RN-01: lista de Taquería.
+        Assert.Empty(op.Ventas.Estado().Renglones);
+    }
+
+    [Fact]
+    public async Task D110_Estimar_ValidaLaCantidad_YCalculaElImporte_SinAgregar()
+    {
+        using var op = _entorno.NuevaOperacion();
+        Assert.True((await op.Ventas.NuevaVentaAsync(null, TaqueriaId)).EsExito);
+
+        var estimacion = await op.Ventas.EstimarAsync(_productos["Bistec"], 0.333m);
+        Assert.True(estimacion.EsExito, estimacion.MensajeError);
+        Assert.Equal((P(175m), P(58.28m)), (estimacion.Valor.PrecioUnitario, estimacion.Valor.Importe)); // RN-02: 0.333 × 175 = 58.275 → 58.28.
+        Assert.Empty(op.Ventas.Estado().Renglones);
+
+        Assert.True((await op.Ventas.EstimarAsync(_productos["Bistec"], 100.001m)).EsFalla); // RN-12.
+        Assert.True((await op.Ventas.EstimarAsync(_productos["Salchicha pavo 500 g"], 1.5m)).EsFalla);
+    }
+
+    [Fact]
+    public async Task D110_CatalogoParaCliente_PreciosDeSuTipo_YCategoria()
+    {
+        using var op = _entorno.NuevaOperacion();
+        var catalogo = await op.Ventas.CatalogoParaAsync(ClienteId, null);
+        var bistec = catalogo.Productos.Single(p => p.Nombre == "Bistec");
+        Assert.Equal((P(175m), "Res"), (bistec.Precio, bistec.Categoria)); // El cliente es de Taquería.
+        Assert.DoesNotContain(catalogo.Productos, p => p.Nombre == "Lengua"); // Inactivo.
     }
 
     [Fact]

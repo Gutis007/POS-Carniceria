@@ -2,6 +2,8 @@
 Paso 12 (CLAUDE.md, sección 13): mide el arranque (RNF-03, meta 30 s) y la respuesta (RNF-01, meta 1 s)
 de la App publicada, sobre una carpeta de datos de volumen (herramientas/PosPrincesa.Medicion).
 
+Versión 2 (D-110): la venta se captura con F3 (búsqueda) y la ventana de cantidad; sin báscula configurada.
+
 Uso, en PowerShell, en la computadora que se quiere medir:
     powershell -ExecutionPolicy Bypass -File medir.ps1 -App <ruta a PosPrincesa.App.exe> -Datos <carpeta de datos> [-Nucleos 2] [-Repeticiones 3]
 
@@ -107,9 +109,18 @@ try {
     Pulsar 'Ventas'
     Anotar 'Abrir Ventas' (EsperarElemento (Nombre 'Renglones de la venta') $reloj) 1000
     Start-Sleep -Milliseconds 800
+    # D-110 (versión 2): F3 abre la búsqueda; Enter elige y abre la ventana de cantidad; Enter agrega.
     foreach ($r in @(@('Res 01', '1.25'), @('Cerdo 02', '0.5'), @('Salchichonería 04', '2'))) {
-        Teclas "$($r[0]){ENTER}"; Start-Sleep -Milliseconds 400
-        Teclas $r[1]; Start-Sleep -Milliseconds 200
+        $reloj = [System.Diagnostics.Stopwatch]::StartNew()
+        Teclas '{F3}'
+        Anotar "F3 hasta ver la búsqueda ($($r[0]))" (EsperarElemento (Nombre 'Buscar producto por nombre o categoría') $reloj) 1000
+        Start-Sleep -Milliseconds 300
+        Teclas $r[0]; Start-Sleep -Milliseconds 300
+        $reloj = [System.Diagnostics.Stopwatch]::StartNew()
+        Teclas '{ENTER}'
+        Anotar "Elegir hasta ver la ventana de cantidad ($($r[0]))" (EsperarElemento (Nombre 'Cantidad') $reloj) 1000
+        Start-Sleep -Milliseconds 300
+        Teclas $r[1]; Start-Sleep -Milliseconds 300
         $antes = Renglones
         $reloj = [System.Diagnostics.Stopwatch]::StartNew()
         Teclas '{ENTER}'

@@ -54,6 +54,8 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="18" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="18" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <!-- ============ Negocio (RF-66, RF-67) ============ -->
@@ -263,6 +265,48 @@
                                 <Button Style="{StaticResource BotonContorno}" Height="46" Margin="10,0,0,0" Padding="16,0" Content="Qué se guarda y dónde"
                                         Command="{Binding VerDatosGuardadosCommand}" />
                             </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- ============ Báscula (D-111, versión 2) ============ -->
+                <Border Grid.Row="6" Grid.Column="0" Style="{StaticResource Tarjeta}" Padding="0" VerticalAlignment="Top">
+                    <StackPanel>
+                        <Border Style="{StaticResource EncabezadoTarjeta}">
+                            <TextBlock Text="Báscula" />
+                        </Border>
+                        <StackPanel Margin="18,14,18,18">
+                            <TextBlock TextWrapping="Wrap" FontSize="14" Foreground="{StaticResource TextoSecundario}"
+                                       Text="Báscula conectada por puerto serie. Con ella, al vender por kilo el peso llega solo; sin ella, los kilos se escriben. Los datos vienen en el manual de la báscula." />
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Puerto" Style="{StaticResource Etiqueta}" />
+                                    <ComboBox ItemsSource="{Binding BasculaPuertos}" SelectedItem="{Binding BasculaPuerto}" Height="46" Margin="0,6,0,0"
+                                              VerticalContentAlignment="Center" Padding="12,0" AutomationProperties.Name="Puerto de la báscula" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Velocidad" Style="{StaticResource Etiqueta}" />
+                                    <ComboBox ItemsSource="{Binding BasculaVelocidades}" SelectedItem="{Binding BasculaVelocidad}" Height="46" Margin="0,6,0,0"
+                                              VerticalContentAlignment="Center" Padding="12,0" AutomationProperties.Name="Velocidad de la báscula" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="Comando para pedir el peso" Style="{StaticResource Etiqueta}" Margin="0,12,0,0" />
+                            <TextBox Style="{StaticResource CampoBase}" Height="46" Margin="0,6,0,0" Text="{Binding BasculaComando, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="Comando para pedir el peso" />
+                            <TextBlock TextWrapping="Wrap" FontSize="14" Foreground="{StaticResource TextoSecundario}" Margin="0,4,0,0"
+                                       Text="Déjalo vacío si la báscula manda el peso sola. Para teclas especiales usa \r (Enter), \n o \x05; por ejemplo P\r." />
+                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                <Button Style="{StaticResource BotonPrincipal}" Height="46" Padding="18,0" Content="Guardar báscula" Command="{Binding GuardarBasculaCommand}" />
+                                <Button Style="{StaticResource BotonContorno}" Height="46" Padding="18,0" Margin="10,0,0,0" Content="Probar báscula" Command="{Binding ProbarBasculaCommand}" />
+                                <Button Style="{StaticResource BotonContorno}" Height="46" Padding="18,0" Margin="10,0,0,0" Content="Buscar puertos" Command="{Binding BuscarPuertosCommand}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding TextoPruebaBascula}" FontWeight="Bold" TextWrapping="Wrap" Margin="0,10,0,0"
+                                       Visibility="{Binding TextoPruebaBascula, Converter={StaticResource NuloAVisibilidad}}" />
                         </StackPanel>
                     </StackPanel>
                 </Border>

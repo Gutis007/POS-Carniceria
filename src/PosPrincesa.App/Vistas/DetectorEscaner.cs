@@ -17,7 +17,9 @@ public sealed class DetectorEscaner
     // Los lectores mandan cada carácter con unos pocos milisegundos de diferencia; una persona tarda más de 60.
     private const long MaximoEntreTeclasMs = 35;
     private const long MaximoAntesDeEnterMs = 100;
-    private const int LargoMinimo = 4;
+    // D-109: los códigos pueden ser muy cortos; con 2 caracteres ya se ve que llegaron a la velocidad del lector.
+    // Un código de 1 carácter se escribe en el campo Código de barras y se confirma con Enter.
+    private const int LargoMinimo = 2;
 
     private readonly Func<Action<string>?> _receptor;
     private readonly StringBuilder _rafaga = new();

@@ -204,11 +204,11 @@ public sealed class VentaService(
     /// D-100 y D-101: el escáner agrega 1 pieza del producto con ese código. Si el producto ya está en la venta,
     /// se suma 1 a su renglón en lugar de abrir otro.
     /// </summary>
-    public async Task<Resultado<EstadoVentaDto>> AgregarPorCodigoAsync(string codigo, CancellationToken cancelacion = default)
+    public async Task<Resultado<EscaneoVentaDto>> AgregarPorCodigoAsync(string codigo, CancellationToken cancelacion = default)
     {
         if (Vigente() is not { } venta)
         {
-            return SinVenta();
+            return Resultado<EscaneoVentaDto>.DesdeFalla(SinVenta());
         }
 
         var limpio = ValidadorCodigoBarras.Normalizar(codigo) ?? string.Empty;
@@ -216,15 +216,61 @@ public sealed class VentaService(
             .FirstOrDefault(p => string.Equals(p.CodigoBarras, limpio, StringComparison.OrdinalIgnoreCase));
         if (producto is null)
         {
-            return Resultado.Falla<EstadoVentaDto>(
+            return Resultado.Falla<EscaneoVentaDto>(
                 "venta.codigo-desconocido",
                 $"Ningún producto tiene el código {limpio}. Escanéalo en Catálogo para asignárselo a un producto.");
         }
 
+        if (!producto.Activo)
+        {
+            return Resultado.Falla<EscaneoVentaDto>("venta.producto-inactivo", $"{producto.Nombre} no está activo. Actívalo en Catálogo para venderlo.");
+        }
+
+        // D-110: lo que se vende por kilo se pesa; la pantalla abre la ventana de cantidad.
+        if (producto.Unidad == UnidadVenta.Kilo)
+        {
+            var categoria = await catalogo.CategoriaAsync(producto.CategoriaId, cancelacion);
+            var paraVender = new ProductoVentaDto(
+                producto.Id, producto.Nombre, producto.CategoriaId, producto.Unidad, await PrecioAsync(venta, producto, cancelacion), producto.Favorito, categoria?.Nombre ?? string.Empty);
+            return Resultado.Exito(new EscaneoVentaDto(null, paraVender));
+        }
+
+        // D-101: por pieza se agrega 1; si ya está en la venta, se suma a su renglón.
         var existente = venta.Renglones.ToList().FindLastIndex(r => r.ProductoId == producto.Id && r.Cantidad.Unidad == UnidadVenta.Pieza);
-        return existente >= 0
+        var agregado = existente >= 0
             ? await AjustarPiezasAsync(existente, 1, cancelacion)
             : await AgregarProductoAsync(producto.Id, 1m, cancelacion);
+        return agregado.EsExito
+            ? Resultado.Exito(new EscaneoVentaDto(agregado.Valor, null))
+            : Resultado<EscaneoVentaDto>.DesdeFalla(agregado);
+    }
+
+    /// <summary>
+    /// D-110: ventana de cantidad. Revisa la cantidad (RN-12) y calcula el importe estimado con el precio del cliente de
+    /// la venta (RN-01, RN-02), sin agregar nada. La pantalla nunca hace la cuenta.
+    /// </summary>
+    public async Task<Resultado<EstimacionRenglonDto>> EstimarAsync(int productoId, decimal cantidad, CancellationToken cancelacion = default)
+    {
+        if (Vigente() is not { } venta)
+        {
+            return Resultado<EstimacionRenglonDto>.DesdeFalla(SinVenta());
+        }
+
+        var producto = await catalogo.ProductoAsync(productoId, cancelacion);
+        if (producto is not { Activo: true })
+        {
+            return Resultado.Falla<EstimacionRenglonDto>("venta.producto-inactivo", "Ese producto no está activo. Actívalo en Catálogo para venderlo.");
+        }
+
+        var config = await configuracion.ObtenerAsync(cancelacion);
+        var valida = Cantidad.Crear(cantidad, producto.Unidad, config.MaximoKgPorRenglon);
+        if (valida.EsFalla)
+        {
+            return Resultado<EstimacionRenglonDto>.DesdeFalla(valida);
+        }
+
+        var precio = await PrecioAsync(venta, producto, cancelacion);
+        return Resultado.Exito(new EstimacionRenglonDto(valida.Valor, precio, CalculadoraVenta.Importe(valida.Valor, precio)));
     }
 
     /// <summary>
@@ -269,17 +315,32 @@ public sealed class VentaService(
     /// Pestañas y botones de productos de Ventas: solo los activos, con el precio del cliente de la
     /// venta en captura (RN-01). Sin venta, el precio de mostrador.
     /// </summary>
-    public async Task<CatalogoVentaDto> CatalogoParaVentaAsync(CancellationToken cancelacion = default)
+    public Task<CatalogoVentaDto> CatalogoParaVentaAsync(CancellationToken cancelacion = default)
     {
         var venta = Vigente();
-        var tipo = venta?.TipoClienteId is { } t ? await catalogo.TipoClienteAsync(t, cancelacion) : null;
+        return CatalogoParaAsync(venta?.ClienteId, venta?.TipoClienteId, cancelacion);
+    }
+
+    /// <summary>
+    /// D-110: productos activos con el precio de ese cliente o tipo de cliente (RN-01), para la búsqueda de Ventas y de
+    /// Pedidos. Con cliente y sin tipo se usa el tipo del cliente.
+    /// </summary>
+    public async Task<CatalogoVentaDto> CatalogoParaAsync(int? clienteId, int? tipoClienteId, CancellationToken cancelacion = default)
+    {
+        if (clienteId is { } id && tipoClienteId is null)
+        {
+            tipoClienteId = (await clientes.ObtenerAsync(id, cancelacion))?.TipoClienteId;
+        }
+
+        var tipo = tipoClienteId is { } t ? await catalogo.TipoClienteAsync(t, cancelacion) : null;
         var listas = tipo is null
             ? new Dictionary<int, Dinero>()
             : (await catalogo.PreciosListaAsync(cancelacion)).Where(l => l.TipoClienteId == tipo.Id).ToDictionary(l => l.ProductoId, l => l.Precio);
-        IReadOnlyDictionary<int, Dinero> especiales = venta?.ClienteId is { } c
+        IReadOnlyDictionary<int, Dinero> especiales = clienteId is { } c
             ? await clientes.PreciosEspecialesAsync(c, cancelacion)
             : new Dictionary<int, Dinero>();
 
+        var nombresCategoria = (await catalogo.CategoriasAsync(cancelacion)).ToDictionary(c => c.Id, c => c.Nombre);
         var productos = (await catalogo.ProductosAsync(cancelacion))
             .Where(p => p.Activo)
             .OrderBy(p => p.Nombre, StringComparer.CurrentCultureIgnoreCase)
@@ -293,7 +354,8 @@ public sealed class VentaService(
                     tipo,
                     listas.TryGetValue(p.Id, out var l) ? l : null,
                     especiales.TryGetValue(p.Id, out var e) ? e : null),
-                p.Favorito))
+                p.Favorito,
+                nombresCategoria.TryGetValue(p.CategoriaId, out var nombreCategoria) ? nombreCategoria : string.Empty))
             .ToList();
 
         var categorias = (await catalogo.CategoriasAsync(cancelacion))

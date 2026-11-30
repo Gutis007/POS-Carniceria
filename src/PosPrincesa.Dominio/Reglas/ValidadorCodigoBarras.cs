@@ -1,14 +1,15 @@
-using PosPrincesa.Dominio.Errores;
+﻿using PosPrincesa.Dominio.Errores;
 
 namespace PosPrincesa.Dominio.Reglas;
 
 /// <summary>
-/// D-100: el código que manda el escáner (o que se escribe) para un producto por pieza. No se revisa el
-/// dígito verificador: el escáner ya lo revisa y así sirven EAN, UPC y los códigos propios de cada proveedor.
+/// D-100 y D-109: el código que manda el escáner (o que se escribe) para cualquier producto, por kilo o por pieza.
+/// No se revisa el dígito verificador: el escáner ya lo revisa y así sirven EAN, UPC y los códigos propios de cada
+/// proveedor. Sin largo mínimo; hasta 48 caracteres y sin espacios.
 /// </summary>
 public static class ValidadorCodigoBarras
 {
-    public const int LargoMinimo = 4;
+    public const int LargoMinimo = 1;
 
     public const int LargoMaximo = 48;
 
@@ -20,7 +21,7 @@ public static class ValidadorCodigoBarras
         {
             return Resultado.Falla(
                 "producto.codigo-barras",
-                $"\"{codigo}\" no parece un código de barras. Debe tener de {LargoMinimo} a {LargoMaximo} letras o números, sin espacios. Vuelve a escanearlo.");
+                $"\"{codigo}\" no sirve como código de barras: puede tener hasta {LargoMaximo} letras, números o signos, sin espacios ni acentos. Vuelve a escanearlo.");
         }
 
         return Resultado.Exito();

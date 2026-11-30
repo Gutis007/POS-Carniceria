@@ -230,6 +230,15 @@ namespace PosPrincesa.Infraestructura.Datos.Migraciones
                     b.Property<int?>("AnchoPapelMm")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("BasculaBaudios")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("BasculaComando")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BasculaPuerto")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("EncabezadoTicket")
                         .HasColumnType("TEXT");
 

@@ -36,7 +36,10 @@ public sealed class Entorno : IDisposable
 
     public PosDbContext NuevoContexto() => new(new DbContextOptionsBuilder<PosDbContext>().UseSqlite(_conexion).Options);
 
-    public Operacion NuevaOperacion() => new(NuevoContexto(), Reloj, Sesion, Captura, Impresora, Respaldos);
+    public Operacion NuevaOperacion() => new(NuevoContexto(), Reloj, Sesion, Captura, Impresora, Respaldos, Bascula);
+
+    /// <summary>D-111: báscula falsa; las pruebas le ponen el peso o el problema.</summary>
+    public BasculaDePrueba Bascula { get; } = new();
 
     public void Dispose() => _conexion.Dispose();
 }
@@ -44,7 +47,7 @@ public sealed class Entorno : IDisposable
 /// <summary>Los servicios de una operación, todos sobre el mismo DbContext.</summary>
 public sealed class Operacion : IDisposable
 {
-    public Operacion(PosDbContext contexto, IReloj reloj, SesionEnMemoria sesion, CapturaVenta captura, IImpresoraTickets impresora, IAlmacenRespaldos respaldos)
+    public Operacion(PosDbContext contexto, IReloj reloj, SesionEnMemoria sesion, CapturaVenta captura, IImpresoraTickets impresora, IAlmacenRespaldos respaldos, IFuentePeso bascula)
     {
         Contexto = contexto;
         var usuarios = new RepositorioUsuariosEf(contexto);
@@ -74,10 +77,13 @@ public sealed class Operacion : IDisposable
             new RepositorioCatalogoEf(contexto), new RepositorioConfiguracionEf(contexto), new PosPrincesa.Infraestructura.Exportacion.Exportador(), impresora, sesion, reloj);
         Respaldo = new RespaldoService(respaldos, new RepositorioConfiguracionEf(contexto), usuarios, unidad, bitacora, sesion, reloj);
         Ajustes = new AjustesService(new RepositorioConfiguracionEf(contexto), impresora, unidad, Usuarios, Respaldo, bitacora, sesion, reloj);
+        Bascula = new BasculaService(bascula, new RepositorioConfiguracionEf(contexto), unidad, bitacora, sesion);
         Bitacora = new ConsultaBitacoraService(new AlmacenBitacoraEf(contexto), usuarios, new PosPrincesa.Infraestructura.Exportacion.Exportador(), sesion, reloj);
     }
 
     public RespaldoService Respaldo { get; }
+
+    public BasculaService Bascula { get; }
 
     public AjustesService Ajustes { get; }
 
@@ -106,6 +112,24 @@ public sealed class Operacion : IDisposable
     public CatalogoService Catalogo { get; }
 
     public void Dispose() => Contexto.Dispose();
+}
+
+/// <summary>D-111: doble de prueba de la báscula (no del DbContext).</summary>
+public sealed class BasculaDePrueba : IFuentePeso
+{
+    public LecturaPeso Lectura { get; set; } = LecturaPeso.SinBascula;
+
+    public (string Puerto, int Baudios, string? Comando)? UltimaPrueba { get; private set; }
+
+    public Task<LecturaPeso> LeerAsync(CancellationToken cancelacion = default) => Task.FromResult(Lectura);
+
+    public Task<LecturaPeso> ProbarAsync(string puerto, int baudios, string? comando, CancellationToken cancelacion = default)
+    {
+        UltimaPrueba = (puerto, baudios, comando);
+        return Task.FromResult(Lectura);
+    }
+
+    public IReadOnlyList<string> PuertosDisponibles() => ["COM1", "COM3"];
 }
 
 /// <summary>Doble de prueba del puerto de impresión (no del DbContext): imprime o falla a voluntad.</summary>

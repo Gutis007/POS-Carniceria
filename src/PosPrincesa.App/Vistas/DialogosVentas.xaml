@@ -626,4 +626,12 @@
             </StackPanel>
         </Border>
     </DataTemplate>
+
+    <!-- ============ D-110: buscar producto y ventana de cantidad (con báscula, D-111) ============ -->
+    <DataTemplate DataType="{x:Type vm:BuscarProductoDialogViewModel}">
+        <v:BuscarProductoDialog />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CantidadDialogViewModel}">
+        <v:CantidadDialog />
+    </DataTemplate>
 </ResourceDictionary>

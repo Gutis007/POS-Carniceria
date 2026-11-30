@@ -30,7 +30,7 @@ public sealed class RenglonPedidoViewModel(RenglonPedidoDto renglon, int numero)
 /// Pantallas 07 Nuevo pedido y 07b Editar pedido (RF-30, RF-31). Los precios los pone el servicio:
 /// al capturar el renglón (RN-19) y, al editar, los renglones nuevos con el precio de hoy (P-01).
 /// </summary>
-public sealed partial class PedidoEditorViewModel : ObservableObject, ICargable
+public sealed partial class PedidoEditorViewModel : ObservableObject, ICargable, IRecibeEscaneo
 {
     private static readonly CultureInfo Invariante = CultureInfo.InvariantCulture;
 
@@ -40,8 +40,6 @@ public sealed partial class PedidoEditorViewModel : ObservableObject, ICargable
     private readonly int? _pedidoId;
     private readonly int? _clienteInicial;
     private readonly List<RenglonPedidoDto> _renglones = [];
-    private CatalogoVentaDto _catalogo = new([], []);
-    private bool _actualizandoTexto;
 
     private PedidoEditorViewModel(IEjecutorServicios ejecutor, IDialogoService dialogos, int? pedidoId, int? clienteId, Action<string?> alTerminar)
     {
@@ -72,8 +70,6 @@ public sealed partial class PedidoEditorViewModel : ObservableObject, ICargable
 
     public ObservableCollection<RenglonPedidoViewModel> Renglones { get; } = [];
 
-    public ObservableCollection<ProductoVentaViewModel> Sugerencias { get; } = [];
-
     [ObservableProperty]
     private string _chipFolio = string.Empty;
 
@@ -96,18 +92,9 @@ public sealed partial class PedidoEditorViewModel : ObservableObject, ICargable
     [ObservableProperty]
     private string _nota = string.Empty;
 
+    /// <summary>D-110: campo "Código de barras", como en Ventas.</summary>
     [ObservableProperty]
-    private string _productoTexto = string.Empty;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(EtiquetaCantidad))]
-    private ProductoVentaViewModel? _productoElegido;
-
-    [ObservableProperty]
-    private ProductoVentaViewModel? _sugerenciaSeleccionada;
-
-    [ObservableProperty]
-    private string _cantidadTexto = string.Empty;
+    private string _codigoTexto = string.Empty;
 
     [ObservableProperty]
     private ResumenPedidoDto _resumen = new(0, 0m, 0, Dominio.Valores.Dinero.Cero);
@@ -121,19 +108,14 @@ public sealed partial class PedidoEditorViewModel : ObservableObject, ICargable
 
     public bool HayCliente => ClienteId is not null;
 
-    public string EtiquetaCantidad => ProductoElegido?.Producto.Unidad == UnidadVenta.Pieza ? "Cantidad (pza)" : "Cantidad (kg)";
-
     public string TextoKilosPiezas => $"{Resumen.Kilos.ToString("0.000", Invariante)} kg · {Resumen.Piezas} pza";
 
     public event EventHandler? EnfocarProducto;
-
-    public event EventHandler? EnfocarCantidad;
 
     public async Task CargarAsync()
     {
         try
         {
-            _catalogo = await _ejecutor.EjecutarAsync<VentaService, CatalogoVentaDto>(v => v.CatalogoParaVentaAsync());
             PedidoEdicionDto pedido;
             if (_pedidoId is { } id)
             {
@@ -223,70 +205,14 @@ public sealed partial class PedidoEditorViewModel : ObservableObject, ICargable
         EnfocarProducto?.Invoke(this, EventArgs.Empty);
     }
 
-    partial void OnProductoTextoChanged(string value)
-    {
-        if (_actualizandoTexto)
-        {
-            return;
-        }
-
-        ProductoElegido = null;
-        Sugerencias.Clear();
-        if (!string.IsNullOrWhiteSpace(value))
-        {
-            foreach (var producto in _catalogo.Productos.Where(p => BuscadorTexto.Coincide(value, p.Nombre)).Take(8))
-            {
-                Sugerencias.Add(new ProductoVentaViewModel(producto));
-            }
-        }
-
-        SugerenciaSeleccionada = Sugerencias.FirstOrDefault();
-        Mensaje = null;
-    }
-
-    public void MoverSugerencia(int paso)
-    {
-        if (Sugerencias.Count == 0)
-        {
-            return;
-        }
-
-        var actual = SugerenciaSeleccionada is null ? -1 : Sugerencias.IndexOf(SugerenciaSeleccionada);
-        SugerenciaSeleccionada = Sugerencias[Math.Clamp(actual + paso, 0, Sugerencias.Count - 1)];
-    }
-
-    public void ConfirmarProducto()
-    {
-        if (ProductoElegido is not null)
-        {
-            EnfocarCantidad?.Invoke(this, EventArgs.Empty);
-            return;
-        }
-
-        if (SugerenciaSeleccionada is { } sugerencia)
-        {
-            ElegirProducto(sugerencia);
-            return;
-        }
-
-        Mensaje = string.IsNullOrWhiteSpace(ProductoTexto)
-            ? "Escribe el nombre del producto."
-            : $"No encontré \"{ProductoTexto.Trim()}\". Revisa el nombre.";
-    }
-
+    /// <summary>D-110: Enter en "Código de barras". Vacío abre la búsqueda; con texto busca el código.</summary>
     [RelayCommand]
-    private void ElegirProducto(ProductoVentaViewModel producto)
-    {
-        _actualizandoTexto = true;
-        ProductoTexto = producto.Nombre;
-        _actualizandoTexto = false;
-        Sugerencias.Clear();
-        ProductoElegido = producto;
-        EnfocarCantidad?.Invoke(this, EventArgs.Empty);
-    }
+    private Task ConfirmarCodigoAsync() =>
+        string.IsNullOrWhiteSpace(CodigoTexto) ? BuscarProductoAsync() : EscanearAsync(CodigoTexto);
 
+    /// <summary>D-110: F3 o [Buscar producto…], con los precios del cliente del pedido (RN-01).</summary>
     [RelayCommand]
-    private async Task AgregarAsync()
+    private async Task BuscarProductoAsync()
     {
         if (ClienteId is not { } clienteId)
         {
@@ -294,36 +220,96 @@ public sealed partial class PedidoEditorViewModel : ObservableObject, ICargable
             return;
         }
 
-        if (ProductoElegido is null)
+        var catalogo = await _ejecutor.EjecutarAsync<VentaService, CatalogoVentaDto>(v => v.CatalogoParaAsync(clienteId, null));
+        var producto = await _dialogos.MostrarAsync(new BuscarProductoDialogViewModel(catalogo, Lista is { } lista ? $"Precio ({lista})" : "Precio"));
+        if (producto is not null)
         {
-            ConfirmarProducto();
+            await PedirCantidadYAgregarAsync(clienteId, producto);
+        }
+
+        EnfocarProducto?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>D-110: por pieza se agrega 1; por kilo se pesa en la ventana de cantidad (D-111).</summary>
+    public async Task EscanearAsync(string codigo)
+    {
+        CodigoTexto = string.Empty;
+        if (ClienteId is not { } clienteId)
+        {
+            Mensaje = "Elige primero al cliente (F2).";
             return;
         }
 
-        if (!decimal.TryParse(CantidadTexto.Trim(), NumberStyles.Number, Invariante, out var cantidad))
+        var id = await _ejecutor.EjecutarAsync<CatalogoService, int?>(c => c.BuscarPorCodigoAsync(codigo));
+        if (id is not { } productoId)
         {
-            Mensaje = "Escribe la cantidad, por ejemplo 2.500 kg o 3 piezas.";
-            EnfocarCantidad?.Invoke(this, EventArgs.Empty);
+            Mensaje = $"Ningún producto tiene el código {codigo.Trim()}. Asígnalo en Catálogo.";
             return;
         }
 
-        var productoId = ProductoElegido.Producto.Id;
+        var catalogo = await _ejecutor.EjecutarAsync<VentaService, CatalogoVentaDto>(v => v.CatalogoParaAsync(clienteId, null));
+        if (catalogo.Productos.FirstOrDefault(p => p.Id == productoId) is not { } producto)
+        {
+            Mensaje = "Ese producto no está activo. Actívalo en Catálogo para venderlo.";
+            return;
+        }
+
+        if (producto.Unidad == UnidadVenta.Kilo)
+        {
+            await PedirCantidadYAgregarAsync(clienteId, producto);
+            return;
+        }
+
+        // Una pieza más: si el producto ya es un renglón nuevo de este pedido, se le suma; los renglones ya guardados
+        // conservan su precio (RN-19, P-01) y la pieza va en un renglón aparte.
+        var indice = _renglones.FindLastIndex(r => r.Id is null && r.ProductoId == productoId);
+        var cantidad = indice >= 0 ? _renglones[indice].Cantidad.Valor + 1 : 1m;
         var renglon = await _ejecutor.EjecutarAsync<PedidoService, Resultado<RenglonPedidoDto>>(p => p.RenglonNuevoAsync(clienteId, productoId, cantidad));
         if (renglon.EsFalla)
         {
             Mensaje = renglon.MensajeError;
-            EnfocarCantidad?.Invoke(this, EventArgs.Empty);
             return;
         }
 
-        _renglones.Add(renglon.Valor);
-        Mostrar();
-        _actualizandoTexto = true;
-        ProductoTexto = string.Empty;
-        _actualizandoTexto = false;
-        ProductoElegido = null;
-        CantidadTexto = string.Empty;
+        if (indice >= 0)
+        {
+            _renglones[indice] = renglon.Valor;
+        }
+        else
+        {
+            _renglones.Add(renglon.Valor);
+        }
+
         Mensaje = null;
+        Mostrar();
+        EnfocarProducto?.Invoke(this, EventArgs.Empty);
+    }
+
+    private async Task PedirCantidadYAgregarAsync(int clienteId, ProductoVentaDto producto)
+    {
+        var id = producto.Id;
+        var elegida = await _dialogos.MostrarAsync(new CantidadDialogViewModel(_ejecutor, producto, async cantidad =>
+        {
+            var renglon = await _ejecutor.EjecutarAsync<PedidoService, Resultado<RenglonPedidoDto>>(p => p.RenglonNuevoAsync(clienteId, id, cantidad));
+            return renglon.EsExito
+                ? Resultado.Exito(new EstimacionRenglonDto(renglon.Valor.Cantidad, renglon.Valor.Precio, renglon.Valor.Importe))
+                : Resultado<EstimacionRenglonDto>.DesdeFalla(renglon);
+        }));
+        if (elegida is null)
+        {
+            return;
+        }
+
+        var nuevo = await _ejecutor.EjecutarAsync<PedidoService, Resultado<RenglonPedidoDto>>(p => p.RenglonNuevoAsync(clienteId, id, elegida.Cantidad));
+        if (nuevo.EsFalla)
+        {
+            Mensaje = nuevo.MensajeError;
+            return;
+        }
+
+        _renglones.Add(nuevo.Valor);
+        Mensaje = null;
+        Mostrar();
         EnfocarProducto?.Invoke(this, EventArgs.Empty);
     }
 

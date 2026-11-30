@@ -2,11 +2,23 @@
 
 | Dato | Valor |
 |---|---|
-| Versión del documento | 1.1 |
-| Fecha | 2026-11-25 |
+| Identificador | POS-PDP |
+| Versión del documento | 1.4 (versión 2 del sistema) |
+| Fecha | 2026-11-30 |
 | Autor | Enrique Xavier Marin Feliciano |
 | Producto | POS Carnicería Princesa (WPF, .NET 10, SQLite) |
 | Requisitos de referencia | SRS v1.3 (`docs/requisitos.md`), CLAUDE.md y `docs/decisiones.md` |
+| Estado | Vigente para la rama `2.0` |
+
+**Historial**
+
+| Versión | Fecha | Cambio |
+|---|---|---|
+| 1.0 | 2026-11-25 | Primera versión: estrategia, casos, trazabilidad y reporte |
+| 1.1 | 2026-11-25 | Brechas cerradas (RF-15, RF-47, RF-68, RNF-27 y RNF-09) |
+| 1.2 | 2026-11-26 | Versión 2 del sistema (D-109 a D-112), revisión manual M-13 a M-17 y medición de volumen |
+| 1.3 | 2026-11-30 | Versión probada con su commit; correspondencia completa con MoProSoft e ISO/IEC 29110 |
+| 1.4 | 2026-11-30 | Trazabilidad contra el SRS v1.4: RF-69 a RF-71 nuevos y RF-09, RF-18 y RNF-21 con su texto nuevo |
 
 Este documento reúne en un solo lugar cómo se prueba el sistema, qué está probado y qué falta. Sigue lo que piden a
 una entidad muy pequeña la norma mexicana **NMX-I-059/02-NYCE (MoProSoft)** y su sucesora internacional
@@ -19,19 +31,19 @@ requisitos y un reporte de pruebas. Las pruebas existían antes que este plan; a
 ## 1. Alcance
 
 **Se prueba:** las reglas de negocio (RN-01 a RN-22), las reglas provisionales (P-01 a P-10), los requisitos
-funcionales (RF) y no funcionales (RNF) del SRS v1.3 y las decisiones técnicas que cambian el comportamiento
+funcionales (RF) y no funcionales (RNF) del SRS v1.4 y las decisiones técnicas que cambian el comportamiento
 (D-xx de `docs/decisiones.md`).
 
-**No se prueba**, porque está fuera de la versión 1 (CLAUDE.md, sección 14): inventario, báscula conectada, CFDI,
+**No se prueba**, porque está fuera de alcance (CLAUDE.md, sección 14; la báscula entró en la versión 2): inventario, CFDI,
 app móvil, nube, varias cajas, lealtad, venta en espera y contabilidad completa.
 
 ## 2. Estrategia: niveles de prueba
 
 | Nivel | Qué cubre | Cómo | Proyecto |
 |---|---|---|---|
-| Unitarias del dominio | Reglas de negocio, tipos de valor (Dinero, Cantidad, Folio, Porcentaje), entidades | xUnit, sin base de datos; reloj falso (`IReloj`) | `tests/PosPrincesa.Dominio.Tests` (165) |
-| Integración de servicios | Casos de uso de Aplicación con permisos, bitácora, folios y transacciones | xUnit con SQLite en memoria; sin mocks del DbContext (CLAUDE.md §11) | `tests/PosPrincesa.Aplicacion.Tests` (121) |
-| Integración de infraestructura | Persistencia, migraciones, semilla, respaldo, ticket ESC/POS y contraste de colores (RNF-09) | xUnit con SQLite en memoria o archivos temporales; los colores se leen de `Tokens.xaml` | `tests/PosPrincesa.Infraestructura.Tests` (53) |
+| Unitarias del dominio | Reglas de negocio, tipos de valor (Dinero, Cantidad, Folio, Porcentaje), entidades | xUnit, sin base de datos; reloj falso (`IReloj`) | `tests/PosPrincesa.Dominio.Tests` (177) |
+| Integración de servicios | Casos de uso de Aplicación con permisos, bitácora, folios y transacciones | xUnit con SQLite en memoria; sin mocks del DbContext (CLAUDE.md §11) | `tests/PosPrincesa.Aplicacion.Tests` (127) |
+| Integración de infraestructura | Persistencia, migraciones, semilla, respaldo, ticket ESC/POS y contraste de colores (RNF-09) | xUnit con SQLite en memoria o archivos temporales; los colores se leen de `Tokens.xaml` | `tests/PosPrincesa.Infraestructura.Tests` (67) |
 | Arquitectura | Que cada capa no dependa de lo prohibido (RNF-20) | Pruebas de referencias entre ensamblados | `ReglasDeCapasTests` en los tres proyectos |
 | Sistema (manual) | Pantallas, teclado, textos y estados | Lista de revisión de la sección 7, en la App con datos de prueba | — |
 | Rendimiento | Arranque, respuesta y volumen | `herramientas/medir.ps1` con datos de `PosPrincesa.Medicion` | `docs/prueba-de-concepto.md` |
@@ -66,7 +78,7 @@ cambian junto con la regla cuando el usuario la confirme.
 | SDK | .NET SDK 11.0.100, compilando para `net10.0` y `net10.0-windows` |
 | Base de datos de prueba | SQLite en memoria (automáticas) y carpetas creadas con `PosPrincesa.Medicion` (manuales) |
 | Usuarios de prueba | Don Chuy (Dueño, PIN 1234), Ana (Cajera, 1111), Luis (Cajero, 2222), solo en datos generados |
-| Hardware real | Impresora térmica (Q-34) y lector de código de barras (Q-40) **no disponibles** todavía |
+| Hardware real | Impresora térmica (Q-34), lector de código de barras (Q-40) y báscula por puerto serie (Q-41) **no disponibles** todavía |
 
 Los datos de prueba nunca se cargan en la carpeta real del negocio: `PosPrincesa.Medicion` se niega a escribir
 donde ya hay `datos.db`, y la App los abre con `--carpetaDatos`.
@@ -104,9 +116,14 @@ fecha, en el reporte de la sección 10.
 | M-07 | Tamaños de texto y botones a 100 % de escala; a 70 % sigue siendo legible; Ajustes solo ofrece los tamaños que caben y en ninguno se corta el menú | RNF-08, D-96, D-108 |
 | M-08 | Pantalla completa, F11 a ventana, Salir y Cerrar punto de venta | D-96, D-97, D-98 |
 | M-09 | Las tablas (Catálogo, Reportes) se reacomodan al cambiar el tamaño de la ventana | — |
-| M-10 | Las pestañas de categoría de Ventas muestran Favoritos primero | RF-09 |
+| M-10 | Sustituido por M-14 en la versión 2: las pestañas de categoría ahora están en la ventana "Buscar producto" (D-110) | RF-09 |
 | M-11 | Con un cliente en la venta aparece "Repetir última compra" y carga sus renglones con los precios de hoy | RF-15, D-102 |
 | M-12 | "¿Qué datos guarda?" se abre desde el inicio de sesión y desde Ajustes y muestra las carpetas reales | RF-68, RNF-27, D-103 |
+| M-13 | Ventas: escanear (o escribir el código y Enter) un producto por pieza agrega 1; uno por kilo abre la ventana de cantidad | D-109, D-110 |
+| M-14 | F3 abre la búsqueda con pestañas (★ Favoritos primero) y columnas nombre, categoría y precio del cliente; flechas, Enter y Esc funcionan | D-110, RNF-11 |
+| M-15 | La ventana de cantidad muestra el importe estimado; por kilo toma el peso de la báscula y F2 pesa otra vez; sin báscula avisa que se escriben los kilos | D-110, D-111 |
+| M-16 | Pedidos: el mismo flujo de código, búsqueda y cantidad, con los precios del cliente del pedido | D-110 |
+| M-17 | Ajustes → Báscula: puertos, velocidad, comando, Probar y Guardar (solo el dueño) | D-111 |
 
 ## 8. Cómo se ejecutan
 
@@ -146,19 +163,18 @@ Cobertura:
 
 | Grupo | Total | Directa | Indirecta | Manual o medición | Sin verificar |
 |---|---|---|---|---|---|
-| Funcionales (RF) | 68 | 35 | 26 | 7 | 0 |
-| No funcionales (RNF) | 27 | 4 | 9 | 11 | 3 |
+| Funcionales (RF) | 71 | 38 | 26 | 7 | 0 |
+| No funcionales (RNF) | 27 | 4 | 10 | 10 | 3 |
 | Reglas de negocio (RN) | 22 | 22 | 0 | 0 | 0 |
 | Provisionales (P) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **127** | **71** | **35** | **18** | **3** |
+| **Total** | **130** | **74** | **36** | **17** | **3** |
 
 ### 9.2 Decisiones con prueba propia
 
-Además de los requisitos, 34 decisiones y preguntas resueltas tienen pruebas con su identificador en el nombre:
-D-11, D-18, D-20, D-21, D-30, D-33, D-37, D-38, D-40, D-43, D-44, D-45, D-50, D-51, D-53, D-55, D-57, D-61, D-62,
-D-70, D-72, D-75, D-77, D-84, D-86, D-87, D-90, D-92, D-96, D-99, D-100, D-101, Q-09 y Q-39.
+Además de los requisitos, 38 decisiones y preguntas resueltas tienen pruebas con su identificador en el nombre:
+D-11, D-18, D-20, D-21, D-30, D-33, D-37, D-38, D-40, D-43, D-44, D-45, D-50, D-51, D-53, D-55, D-57, D-61, D-62, D-70, D-72, D-75, D-77, D-84, D-86, D-87, D-90, D-92, D-96, D-99, D-100, D-101, D-108, D-109, D-110, D-111, Q-09 y Q-39.
 
-Otras 59 pruebas no llevan identificador en el nombre: verifican piezas de apoyo, por ejemplo `Dinero`,
+Otras 66 pruebas no llevan identificador en el nombre: verifican piezas de apoyo, por ejemplo `Dinero`,
 `Cantidad`, el lector de montos, la persistencia o las pantallas del prototipo (`Pantalla04c_…`). Las que respaldan
 un requisito aparecen en la matriz como cobertura indirecta.
 
@@ -174,7 +190,7 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | RF-06 | Permitir al Dueño crear, renombrar y ordenar las categorías de producto (por ejemplo Res, Ce… | Debe | Directa | `RF06_CategoriasSeOrdenanComoLasPoneElDueno` |
 | RF-07 | Conservar el historial de cambios de precio de cada producto con fecha, usuario, precio ante… | Debe | Directa | `RF07_CambioDePrecio_QuedaEnElHistorial_DelMasRecienteAlMasAntiguo` |
 | RF-08 | Ofrecer, en la configuración inicial, una plantilla editable de categorías y productos habit… | Debería | Indirecta | `D21_PlantillaCatalogo_TraeProductosSinPrecioYDesactivados`, `D21_PlantillaSoloSeOfreceAlDuenoConCatalogoVacio`, `D45_PlantillaCatalogo_QuedaAnotadaEnLaConfiguracion` |
-| RF-09 | Mostrar en la pantalla de Ventas pestañas por categoría con los productos como botones grand… | Debería | Indirecta | `RN01_CatalogoParaVenta_MuestraElPrecioDelClienteDeLaVenta`, Pestañas y botones: revisión manual en la App |
+| RF-09 | Mostrar, en la ventana "Buscar producto" (F3) de Ventas y Pedidos, pestañas por categoría c… | Debería | Indirecta | `RN01_CatalogoParaVenta_MuestraElPrecioDelClienteDeLaVenta`, Pestañas y botones: revisión manual en la App |
 | RF-10 | Permitir ajustar los precios de varios productos por porcentaje y generar una lista de preci… | Podría | Indirecta | `P03_AjustePorPorcentaje_SoloCambiaPrecioNormal_YDejaHistorial`, Lista de precios impresa (D-76): sin prueba con impresora real (Q-34) |
 | RF-11 | Permitir al Dueño configurar tipos de cliente (por ejemplo precio normal, taquería, fondita)… | Debe | Indirecta | `RN01_PreciosPorTipo_ListaPropiaYPorcentaje`, `P04_CambiarTipoDeCliente_NoAlteraVentasEnCaptura` |
 | RF-12 | Permitir al Dueño y al Cajero registrar y editar clientes con nombre, tipo de cliente y telé… | Debe | Directa | `RF12_RN22_CajeroDaDeAltaYEdita_PeroNoCambiaElCredito` |
@@ -183,7 +199,7 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | RF-15 | Permitir cargar en una venta nueva los renglones de la última compra de un cliente. | Debería | Directa | `RF15_RepetirUltimaCompra_MismasCantidades_PreciosDeHoy_YOmiteLoQueYaNoSeVende` |
 | RF-16 | Registrar cada venta de mostrador en el momento de la venta, con uno o más renglones de prod… | Debe | Indirecta | `Prototipo_T0123_Taqueria_SeCobraConFolioYCambio`, `VentaT0123_SeGuardaYSeLeeIgual` |
 | RF-17 | Permitir seleccionar el cliente o el tipo de cliente al iniciar la venta y proponer el preci… | Debe | Directa | `RF17_OpcionesDeCliente_TiposYClientesActivos` |
-| RF-18 | Capturar la cantidad con teclado numérico (manual), en kilos con hasta tres decimales o en p… | Debe | Indirecta | RN12_* (8 pruebas de cantidad) |
+| RF-18 | Capturar la cantidad en una ventana que muestre el importe estimado: en kilos, con hasta tr… | Debe | Indirecta | RN12_* (8 pruebas de cantidad) |
 | RF-19 | Permitir aplicar un descuento a la venta, por porcentaje o por monto, con motivo, y exigir l… | Debe | Indirecta | RN04_* (8 pruebas de descuento) |
 | RF-20 | Permitir cambiar manualmente el precio de un renglón solo a un usuario con permiso, dejando… | Debería | Directa | `RF20_PrecioManual_SiemprePidePinDelDueno` |
 | RF-21 | Registrar la forma de pago de la venta (efectivo, tarjeta, transferencia o crédito) y exigir… | Debe | Indirecta | `RN05_CreditoSinCliente_NoSeCobra`, `Cobro_EnEfectivoMenorQueElTotal_Falla`, `Cambio_LoCalculaElDominio`, `D50_BilletesDelCobro_SonFijos` |
@@ -234,6 +250,9 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | RF-66 | Permitir cargar el logo del negocio desde Ajustes y mostrarlo como fondo de todas las pantal… | Debe | Directa | `RF66_Logo_SoloPngOJpgDeHasta2MB` |
 | RF-67 | Permitir al Dueño configurar el nombre del negocio, el límite de descuento, el umbral de Por… | Debe | Directa | `RF67_GuardarReglasTicketYMontosRapidos` |
 | RF-68 | Incluir una pantalla de ayuda que explique qué datos se guardan, dónde y quién los ve, sin p… | Debe | Directa | `RF68_RNF27_QueDatosGuarda_DiceQueDondeYQuien_SinPrometerOcultarNada` |
+| RF-69 | Permitir al Dueño y al Cajero asignar, cambiar o quitar un código de barras opcional a cua… | Por confirmar | Directa | `D109_CodigoDeBarras_CualquieraLoAsigna_KiloOPieza_SinRepetir_YVaALaBitacora`, `D109_Validar_De1A48SinEspacios`, `D109_Validar_MasDe48_NoSirve`, `D109_CualquierUnidad_YSeQuitaConVacio`, `D109_ConCodigo_SiPuedeCambiarDeUnidad`, `D100_CodigoQueNadieTiene_DiceQueHacer` |
+| RF-70 | Capturar los renglones de Ventas y Pedidos con un campo Código de barras y el botón Buscar… | Por confirmar | Directa | `D110_EscanearPorPieza_AgregaUna_YElSegundoSumaAlMismoRenglon`, `D110_EscanearPorKilo_NoAgrega_PideLaCantidadConElPrecioDelCliente`, `D110_Estimar_ValidaLaCantidad_YCalculaElImporte_SinAgregar`, `D110_CatalogoParaCliente_PreciosDeSuTipo_YCategoria`, revisión manual M-13 a M-16 |
+| RF-71 | Permitir solo al Dueño configurar una báscula por puerto serie (puerto o Sin báscula, veloc… | Por confirmar | Directa | `D111_Configurar_SoloDueno_VelocidadDeLaLista_YQuedaEnLaBitacora`, `D111_Probar_ConLosDatosSinGuardar`, `D111_ConPuerto_PesaYAvisaLosProblemas`, `D111_SinPuertoEnAjustes_NoHayBascula`, `D111_Interpretar_FormatosComunes`, revisión manual M-17; sin báscula real (Q-41) |
 | RNF-01 | Responder a cada acción de la pantalla de Ventas (agregar renglón, cambiar cliente, cobrar)… | — | Manual o medición | Medición con herramientas/medir.ps1 (docs/prueba-de-concepto.md); falta el equipo real |
 | RNF-02 | Permitir que el tiempo promedio por venta en hora pico sea menor o igual al tiempo medido co… | — | Sin verificar | Requiere la línea base con libreta (PA-10) |
 | RNF-03 | Mostrar la pantalla Inicio en un máximo de 30 segundos después de abrir la aplicación en un… | — | Manual o medición | Medición con herramientas/medir.ps1; falta el equipo real |
@@ -254,7 +273,7 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | RNF-18 | Ejecutarse en Windows 10 o superior (supuesto aceptado, PA-11). | — | Manual o medición | Probada en Windows 11; Windows 10 sin probar |
 | RNF-19 | Funcionar con fluidez en una computadora de gama media-baja; los mínimos de procesador, memo… | — | Manual o medición | Medición con herramientas/medir.ps1; falta el equipo real |
 | RNF-20 | Separar presentación, lógica de aplicación, dominio y almacenamiento, de modo que las reglas… | — | Indirecta | ReglasDeCapasTests.* (3 pruebas, una por capa) |
-| RNF-21 | Aislar la fuente del peso (teclado en la versión 1) detrás de una interfaz reemplazable, par… | — | Manual o medición | Inspección de código: IFuentePeso |
+| RNF-21 | Aislar la fuente del peso detrás de una interfaz reemplazable, para cambiar de báscula sin r… | — | Indirecta | D111_* (BasculaTests y BasculaSerialTests: báscula serie detrás de IFuentePeso), Sin báscula real (Q-41) |
 | RNF-22 | Definir los colores como recursos con nombre de rol y las pantallas deberán usar solo esos n… | — | Manual o medición | Inspección de código: Tokens.xaml |
 | RNF-23 | Calcular y almacenar los importes con aritmética decimal exacta, sin errores de redondeo por… | — | Indirecta | Dinero_*, Cantidad_* y RN02_* (redondeo comercial con decimal) |
 | RNF-24 | Almacenar las fechas y horas en UTC y mostrarlas en hora local. | — | Indirecta | `RelojSistema_ConvierteAHoraDelCentroDeMexico`, `Registrar_TomaLaFechaDelRelojYElUsuarioDeLaSesion` |
@@ -298,15 +317,16 @@ un requisito aparecen en la matriz como cobertura indirecta.
 
 | Dato | Valor |
 |---|---|
-| Fecha | 2026-11-25 12:05 |
-| Versión probada | Copia de trabajo del 2026-11-25 (la carpeta no está bajo control de versiones) |
+| Fecha | 2026-11-26 |
+| Versión probada | Commit `55d5c8c` de la rama `2.0`. Los commits siguientes hasta `38baa96` solo cambian documentación y `herramientas/medir.ps1` |
 | Comando | `dotnet test` |
-| Resultado | **339 de 339 correctas**, 0 fallidas, 0 omitidas |
+| Resultado | **371 de 371 correctas**, 0 fallidas, 0 omitidas |
 
 | Fecha | Dominio | Aplicación | Infraestructura | Total | Resultado | Cambio |
 |---|---|---|---|---|---|---|
 | 2026-11-25 11:23 | 165 | 118 | 25 | 308 | Todas correctas | Primera versión del plan |
 | 2026-11-25 12:05 | 165 | 121 | 53 | 339 | Todas correctas | Brechas RF-15, RF-47, RF-68, RNF-27 y RNF-09 |
+| 2026-11-26 | 177 | 127 | 67 | 371 | Todas correctas | Versión 2: código de barras para todo producto (D-109), captura nueva (D-110) y báscula serie (D-111) |
 
 **Revisión manual (sección 7):**
 
@@ -315,11 +335,15 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | 2026-11-23 a 2026-11-25 | M-03, M-08, M-09 | Asistente, durante el desarrollo | Cumple |
 | 2026-11-25 | M-11 Repetir última compra | Usuario (Enrique), con datos de prueba | Cumple |
 | 2026-11-25 | M-12 ¿Qué datos guarda? | Usuario (Enrique), con datos de prueba | Cumple |
+| 2026-11-26 | M-14 búsqueda (F3, pestañas, 3 columnas, Enter) y M-15 sin báscula (aviso, importe estimado, Enter agrega) | Asistente, con datos de prueba | Cumple |
+| 2026-11-26 | M-16 Pedidos (código, búsqueda con precios del cliente y cantidad) y M-17 Ajustes → Báscula (sin báscula real) | Usuario (Enrique), con datos de prueba | Cumple |
 
-Pendientes de registrar: M-01, M-02, M-04, M-05, M-06, M-07 y M-10.
+Pendientes de registrar: M-01, M-02, M-04, M-05, M-06, M-07 y M-13.
 
 **Rendimiento:** los resultados de referencia, medidos en el equipo de desarrollo, están en
-`docs/prueba-de-concepto.md`. Falta repetirlos en el equipo real de la carnicería.
+`docs/prueba-de-concepto.md`. La versión 2 se midió con volumen (2 años, 58,308 ventas) el 2026-11-26 con 8 hilos,
+2 núcleos y 1 núcleo: todo cumple (respuesta de Ventas de 0.06 a 0.51 s, Reportes de un mes hasta 0.76 s, arranque
+hasta 6.6 s). Falta repetirlo en el equipo real de la carnicería y con la báscula real.
 
 Cada ejecución nueva se agrega aquí como una fila más, con su fecha, sin borrar las anteriores.
 
@@ -334,7 +358,9 @@ Cada ejecución nueva se agrega aquí como una fila más, con su fecha, sin borr
 | Pruebas de integración y de sistema | Proyectos de Aplicación e Infraestructura; sección 7 | Parcial: el sistema solo con revisión manual |
 | Validación con el cliente (aceptación) | — | **Pendiente** (puerta G1 del SRS) |
 | Registro de decisiones y cambios a requisitos | `docs/decisiones.md` y `docs/pendientes.md` | Hecho |
-| Control de versiones de los productos | — | **Falta**: la carpeta no está en Git |
+| Control de versiones de los productos | Git: rama `master` (versión 1) y rama `2.0` (versión 2); cada documento lleva su bloque de control | Hecho desde el 2026-11-26; lo anterior no está en Git |
+
+Los demás productos de trabajo (requisitos, diseño, guía de operación, manual de usuario, plan de proyecto y aceptación) y su estado están en el índice `docs/README.md`.
 
 ## 12. Brechas y riesgos
 
@@ -356,9 +382,9 @@ Cada ejecución nueva se agrega aquí como una fila más, con su fecha, sin borr
 | RNF-09 | 28 pruebas de contraste con la fórmula de WCAG 2.x que leen `Tokens.xaml` (`ContrasteTests`). Encontraron un caso: el texto gris secundario sobre amarillo da 4.49:1, menos de 4.5:1. Estaba en el encabezado de la tabla del Catálogo y se cambió a texto negro. Falta medir el texto encima del logo de fondo, que depende de la imagen de cada negocio |
 
 **Riesgos que las pruebas actuales no cubren:**
-- **Hardware real:** el ticket, el cajón (Q-34) y el lector de código de barras (Q-40) solo se probaron sin el
-  equipo físico.
-- **Reglas sin validar en campo:** el SRS v1.3 no se ha revisado con el carnicero real; las reglas P-01 a P-10 y
+- **Hardware real:** el ticket, el cajón (Q-34), el lector de código de barras (Q-40) y la báscula por puerto serie
+  (Q-41) solo se probaron sin el equipo físico. El protocolo de la báscula se supuso con el formato más común.
+- **Reglas sin validar en campo:** el SRS v1.4 no se ha revisado con el carnicero real; las reglas P-01 a P-10 y
   Q-39 siguen provisionales y sus pruebas cambiarán con ellas.
 - **Seguridad:** la auditoría de seguridad que está en curso dejó hallazgos por validar, entre ellos el descuento
   que no se vuelve a revisar al quitar renglones, el PIN sin límite de intentos, la restauración que acepta
