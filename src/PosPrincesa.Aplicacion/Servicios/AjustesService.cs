@@ -50,7 +50,8 @@ public sealed class AjustesService(
             c.AnchoPapelMm,
             EscalaInterfaz.EsValida(c.EscalaInterfaz) ? c.EscalaInterfaz : EscalaInterfaz.Predeterminada,
             await usuarios.ListaAsync(cancelacion),
-            await respaldos.EstadoAsync(cancelacion)));
+            await respaldos.EstadoAsync(cancelacion),
+            c.DisenoTicket));
     }
 
     /// <summary>El logo de fondo se muestra a todos, también antes de iniciar sesión (RF-66).</summary>
@@ -223,6 +224,35 @@ public sealed class AjustesService(
             bitacora.Registrar(AccionBitacora.AjustesCambiados, $"Impresora: {antes} → {despues}");
         }
 
+        await unidadDeTrabajo.GuardarAsync(cancelacion);
+        return Resultado.Exito();
+    }
+
+    /// <summary>
+    /// D-115: acomodo del ticket de venta (orden, datos que se imprimen, tamaño y alineación). Solo el Dueño;
+    /// queda en la bitácora con el acomodo anterior y el nuevo (D-91).
+    /// </summary>
+    public async Task<Resultado> GuardarDisenoTicketAsync(DisenoTicket diseno, CancellationToken cancelacion = default)
+    {
+        if (!EsDueno())
+        {
+            return Resultado.Falla("permiso.denegado", SoloDueno);
+        }
+
+        var valido = DisenoTicket.ConOrden(diseno, diseno.Orden);
+        if (valido.EsFalla)
+        {
+            return valido;
+        }
+
+        var c = await configuracion.ObtenerAsync(cancelacion);
+        if (c.DisenoTicket == diseno)
+        {
+            return Resultado.Exito();
+        }
+
+        bitacora.Registrar(AccionBitacora.AjustesCambiados, $"Acomodo del ticket: {c.DisenoTicket.Descripcion()} → {diseno.Descripcion()}");
+        c.DisenoTicket = diseno;
         await unidadDeTrabajo.GuardarAsync(cancelacion);
         return Resultado.Exito();
     }

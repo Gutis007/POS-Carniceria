@@ -1,6 +1,7 @@
-using PosPrincesa.Aplicacion.Dtos;
+﻿using PosPrincesa.Aplicacion.Dtos;
 using PosPrincesa.Aplicacion.Puertos;
 using PosPrincesa.Dominio.Errores;
+using PosPrincesa.Dominio.Valores;
 
 namespace PosPrincesa.Infraestructura.Impresion;
 
@@ -12,15 +13,15 @@ namespace PosPrincesa.Infraestructura.Impresion;
 public sealed class ImpresoraEscPos(IRepositorioConfiguracion configuracion, IColaImpresion cola) : IImpresoraTickets
 {
     public Task<Resultado> ImprimirAsync(Ticket ticket, CancellationToken cancelacion = default) =>
-        EnviarAsync($"Ticket {ticket.Folio}", ancho => TicketEscPos.Ticket(ticket, ancho), cancelacion);
+        EnviarAsync($"Ticket {ticket.Folio}", (ancho, diseno) => TicketEscPos.Ticket(ticket, ancho, diseno), cancelacion);
 
     public Task<Resultado> ImprimirTextoAsync(IReadOnlyList<string> lineas, CancellationToken cancelacion = default) =>
-        EnviarAsync(lineas.Count > 0 ? lineas[0] : "Texto", ancho => TicketEscPos.Texto(lineas, ancho), cancelacion);
+        EnviarAsync(lineas.Count > 0 ? lineas[0] : "Texto", (ancho, _) => TicketEscPos.Texto(lineas, ancho), cancelacion);
 
     public Task<IReadOnlyList<string>> ImpresorasInstaladasAsync(CancellationToken cancelacion = default) =>
         Task.Run(cola.Impresoras, cancelacion);
 
-    private async Task<Resultado> EnviarAsync(string documento, Func<int, byte[]> armar, CancellationToken cancelacion)
+    private async Task<Resultado> EnviarAsync(string documento, Func<int, DisenoTicket, byte[]> armar, CancellationToken cancelacion)
     {
         var c = await configuracion.ObtenerAsync(cancelacion);
         if (c.Impresora is not { } impresora || c.AnchoPapelMm is not { } ancho)
@@ -37,7 +38,7 @@ public sealed class ImpresoraEscPos(IRepositorioConfiguracion configuracion, ICo
                     return Resultado.Falla("impresora.no-lista", problema);
                 }
 
-                cola.Enviar(impresora, documento, armar(ancho));
+                cola.Enviar(impresora, documento, armar(ancho, c.DisenoTicket));
                 return Resultado.Exito();
             }
             catch (Exception error) when (error is System.ComponentModel.Win32Exception or IOException)

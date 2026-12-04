@@ -30,7 +30,7 @@ del software), con el documento que cumple cada uno y su estado.
 | Manual de usuario | — | — | **Falta** |
 | Documentación de mantenimiento | `CLAUDE.md` (comandos, convenciones y reglas), `diseno-de-software.docx` y `decisiones.md` | — | Hecho, repartido en esos tres documentos |
 | Registro de decisiones y solicitudes de cambio | `decisiones.md` | POS-DEC | Hecho |
-| Dudas abiertas | `pendientes.md` | POS-PEN | 7 abiertas (Q-34, Q-39, Q-40, Q-41, Q-42, Q-43 y Q-44) |
+| Dudas abiertas | `pendientes.md` | POS-PEN | 8 abiertas (Q-34, Q-39, Q-40, Q-41, Q-42, Q-43, Q-44 y Q-45) |
 | Configuración del software (control de versiones) | Git: rama `master` (versión 1) y `2.0` (versión 2); bloque de control en cada documento | — | Hecho desde el 2026-11-26 |
 | Plan del proyecto | `CLAUDE.md` sección 13 (orden de construcción) | — | **Parcial**: no tiene calendario, recursos ni riesgos del proyecto |
 | Registro de aceptación del cliente | — | — | **Pendiente** (puerta G1: entrevista y validación con el carnicero) |

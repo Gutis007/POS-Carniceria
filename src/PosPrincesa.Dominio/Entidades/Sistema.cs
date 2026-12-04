@@ -48,6 +48,9 @@ public sealed class Configuracion : Entidad
 
     public string? PieTicket { get; set; }
 
+    /// <summary>D-115: acomodo del ticket de venta (orden, datos que se imprimen, tamaño y alineación).</summary>
+    public DisenoTicket DisenoTicket { get; set; } = DisenoTicket.Predeterminado;
+
     // D-43 (Q-07): montos rápidos de "Abrir caja". Los configura el Dueño en Ajustes (paso 11).
     public Dinero MontoRapido1 { get; set; } = Dinero.Pesos(500m);
 

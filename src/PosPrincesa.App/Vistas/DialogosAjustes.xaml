@@ -243,6 +243,107 @@
         </Border>
     </DataTemplate>
 
+    <!-- ============ Acomodo del ticket (D-115; no está en el prototipo) ============ -->
+    <DataTemplate DataType="{x:Type vm:AcomodoTicketDialogViewModel}">
+        <Border Style="{StaticResource MarcoDialogo}" Width="1180">
+            <StackPanel>
+                <Border Style="{StaticResource EncabezadoTarjeta}" CornerRadius="11,11,0,0" Height="60" Padding="22,0">
+                    <TextBlock Text="Acomodo del ticket" FontSize="22" VerticalAlignment="Center" />
+                </Border>
+                <Grid Margin="22,14,22,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="330" /><ColumnDefinition Width="24" /><ColumnDefinition Width="300" /><ColumnDefinition Width="24" /><ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Orden de las secciones, tamaño y alineación -->
+                    <StackPanel>
+                        <TextBlock Text="Orden del ticket" Style="{StaticResource Etiqueta}" Margin="0,0,0,6" />
+                        <ItemsControl ItemsSource="{Binding Secciones}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:SeccionTicketViewModel}">
+                                    <Border BorderBrush="{StaticResource BordeSuave}" BorderThickness="0,0,0,1" Padding="0,3">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource BotonContorno}" Width="48" Height="44" Margin="6,0,0,0" Content="▼"
+                                                    IsEnabled="{Binding PuedeBajar}" AutomationProperties.Name="{Binding NombreBajar}" ToolTip="Bajar"
+                                                    Command="{Binding DataContext.BajarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource BotonContorno}" Width="48" Height="44" Content="▲"
+                                                    IsEnabled="{Binding PuedeSubir}" AutomationProperties.Name="{Binding NombreSubir}" ToolTip="Subir"
+                                                    Command="{Binding DataContext.SubirCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                            <TextBlock Text="{Binding Texto}" FontWeight="Bold" VerticalAlignment="Center" />
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Tamaño y alineación" Style="{StaticResource Etiqueta}" Margin="0,14,0,0" />
+                        <CheckBox Style="{StaticResource Casilla}" Content="Nombre del negocio en grande" IsChecked="{Binding NombreGrande}" />
+                        <CheckBox Style="{StaticResource Casilla}" Content="TOTAL en grande" IsChecked="{Binding TotalGrande}" />
+                        <CheckBox Style="{StaticResource Casilla}" Content="Encabezado centrado" IsChecked="{Binding EncabezadoCentrado}" />
+                        <CheckBox Style="{StaticResource Casilla}" Content="Pie centrado" IsChecked="{Binding PieCentrado}" />
+                    </StackPanel>
+
+                    <!-- Qué se imprime -->
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Qué se imprime" Style="{StaticResource Etiqueta}" Margin="0,0,0,2" />
+                        <CheckBox Style="{StaticResource Casilla}" Content="Fecha y hora" IsChecked="{Binding MostrarFechaHora}" />
+                        <CheckBox Style="{StaticResource Casilla}" Content="Quién atendió" IsChecked="{Binding MostrarCajero}" />
+                        <CheckBox Style="{StaticResource Casilla}" Content="Cliente" IsChecked="{Binding MostrarCliente}" />
+                        <CheckBox Style="{StaticResource Casilla}" Content="Precio por kilo o pieza" IsChecked="{Binding MostrarPrecioUnitario}" />
+                        <CheckBox Style="{StaticResource Casilla}" Content="Forma de pago y recibido" IsChecked="{Binding MostrarPago}" />
+                        <CheckBox Style="{StaticResource Casilla}" Content="Cambio" IsChecked="{Binding MostrarCambio}" />
+                        <Border Style="{StaticResource Aviso}" Margin="0,12,0,0">
+                            <TextBlock FontSize="14" TextWrapping="Wrap"
+                                       Text="El folio, los productos con su importe y el TOTAL siempre se imprimen. El texto del encabezado y del pie se escribe en Ajustes." />
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Vista previa: los mismos renglones que salen en la impresora -->
+                    <StackPanel Grid.Column="4">
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding TextoPapel}" FontSize="14" Foreground="{StaticResource TextoSecundario}" VerticalAlignment="Bottom" />
+                            <TextBlock Text="Vista previa" Style="{StaticResource Etiqueta}" />
+                        </DockPanel>
+                        <Border Background="{StaticResource SuperficieSolida}" BorderBrush="{StaticResource BordeSuave}" BorderThickness="1" CornerRadius="4" Padding="12,10" HorizontalAlignment="Center">
+                            <ScrollViewer MaxHeight="440" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                <ItemsControl ItemsSource="{Binding VistaPrevia}" Focusable="False" Width="{Binding AnchoVista}" AutomationProperties.Name="Vista previa del ticket">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:RenglonVistaViewModel}">
+                                            <TextBlock Text="{Binding Texto}" FontFamily="Consolas" FontSize="13" Foreground="{StaticResource TextoPrincipal}" FontWeight="{Binding Peso}"
+                                                       HorizontalAlignment="{Binding Alineacion}">
+                                                <TextBlock.LayoutTransform>
+                                                    <ScaleTransform ScaleX="{Binding EscalaX}" ScaleY="{Binding EscalaY}" />
+                                                </TextBlock.LayoutTransform>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Pie de la ventana -->
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="5" Margin="0,16,0,0">
+                        <TextBlock Text="{Binding Mensaje}" Style="{StaticResource TextoError}" Margin="0,0,0,10" TextWrapping="Wrap"
+                                   Visibility="{Binding Mensaje, Converter={StaticResource NuloAVisibilidad}}" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Left" Style="{StaticResource BotonEnlace}" VerticalAlignment="Center" Content="Regresar al ticket original"
+                                    Command="{Binding RestablecerCommand}" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource BotonPrincipal}" Height="52" Width="220" IsDefault="True" Command="{Binding GuardarCommand}"
+                                        Content="Guardar" ContentTemplate="{StaticResource TextoEnter}" AutomationProperties.Name="Guardar" />
+                                <Button Style="{StaticResource BotonContorno}" Height="52" Width="160" Margin="12,0,0,0" IsCancel="True" Command="{Binding CancelarCommand}"
+                                        Content="Cancelar" ContentTemplate="{StaticResource TextoEsc}" AutomationProperties.Name="Cancelar" />
+                            </StackPanel>
+                        </DockPanel>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
     <!-- ============ 12e Respaldo guardado ============ -->
     <DataTemplate DataType="{x:Type vm:RespaldoGuardadoDialogViewModel}">
         <Border Style="{StaticResource MarcoDialogo}" Width="560">

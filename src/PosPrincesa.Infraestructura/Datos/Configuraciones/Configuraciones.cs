@@ -1,7 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PosPrincesa.Dominio.Entidades;
 using PosPrincesa.Dominio.Enumeraciones;
+using PosPrincesa.Dominio.Valores;
 
 namespace PosPrincesa.Infraestructura.Datos.Configuraciones;
 
@@ -295,6 +297,15 @@ internal sealed class ConfiguracionConfiguracion : IEntityTypeConfiguration<Conf
         b.Property(c => c.NombreNegocio).HasMaxLength(120);
         b.Property(c => c.MaximoKgPorRenglon).HasConversion<CantidadAMilesimas>();
         b.Ignore(c => c.MontosRapidos);
+
+        // D-115: las bases anteriores quedan con el ticket predeterminado (el de D-84).
+        b.Property(c => c.DisenoTicket)
+            .HasConversion(new DisenoTicketAJson())
+            .HasDefaultValue(DisenoTicket.Predeterminado)
+            .Metadata.SetValueComparer(new ValueComparer<DisenoTicket>(
+                (a, z) => a == z,
+                d => d.GetHashCode(),
+                d => d));
         b.HasOne<TipoCliente>().WithMany().HasForeignKey(c => c.TipoClientePredeterminadoId);
     }
 }

@@ -3,11 +3,11 @@
 | Dato | Valor |
 |---|---|
 | Identificador | POS-PDP |
-| Versión del documento | 1.4 (versión 2 del sistema) |
+| Versión del documento | 1.5 (versión 2 del sistema) |
 | Fecha | 2026-11-30 |
 | Autor | Enrique Xavier Marin Feliciano |
 | Producto | POS Carnicería Princesa (WPF, .NET 10, SQLite) |
-| Requisitos de referencia | SRS v1.3 (`docs/requisitos.md`), CLAUDE.md y `docs/decisiones.md` |
+| Requisitos de referencia | SRS v1.4 (`docs/requisitos.md`), CLAUDE.md y `docs/decisiones.md` |
 | Estado | Vigente para la rama `2.0` |
 
 **Historial**
@@ -19,6 +19,7 @@
 | 1.2 | 2026-11-26 | Versión 2 del sistema (D-109 a D-112), revisión manual M-13 a M-17 y medición de volumen |
 | 1.3 | 2026-11-30 | Versión probada con su commit; correspondencia completa con MoProSoft e ISO/IEC 29110 |
 | 1.4 | 2026-11-30 | Trazabilidad contra el SRS v1.4: RF-69 a RF-71 nuevos y RF-09, RF-18 y RNF-21 con su texto nuevo |
+| 1.5 | 2026-11-30 | Acomodo del ticket (D-115): P-11, pruebas D115 y revisión manual M-18 |
 
 Este documento reúne en un solo lugar cómo se prueba el sistema, qué está probado y qué falta. Sigue lo que piden a
 una entidad muy pequeña la norma mexicana **NMX-I-059/02-NYCE (MoProSoft)** y su sucesora internacional
@@ -124,6 +125,7 @@ fecha, en el reporte de la sección 10.
 | M-15 | La ventana de cantidad muestra el importe estimado; por kilo toma el peso de la báscula y F2 pesa otra vez; sin báscula avisa que se escriben los kilos | D-110, D-111 |
 | M-16 | Pedidos: el mismo flujo de código, búsqueda y cantidad, con los precios del cliente del pedido | D-110 |
 | M-17 | Ajustes → Báscula: puertos, velocidad, comando, Probar y Guardar (solo el dueño) | D-111 |
+| M-18 | Ajustes → Acomodo del ticket: ▲ ▼ cambian el orden, las casillas cambian la vista previa al momento, Guardar lo conserva al volver a abrir y "Regresar al ticket original" lo restablece | D-115 |
 
 ## 8. Cómo se ejecutan
 
@@ -166,13 +168,13 @@ Cobertura:
 | Funcionales (RF) | 71 | 38 | 26 | 7 | 0 |
 | No funcionales (RNF) | 27 | 4 | 10 | 10 | 3 |
 | Reglas de negocio (RN) | 22 | 22 | 0 | 0 | 0 |
-| Provisionales (P) | 10 | 10 | 0 | 0 | 0 |
-| **Total** | **130** | **74** | **36** | **17** | **3** |
+| Provisionales (P) | 11 | 11 | 0 | 0 | 0 |
+| **Total** | **131** | **75** | **36** | **17** | **3** |
 
 ### 9.2 Decisiones con prueba propia
 
-Además de los requisitos, 38 decisiones y preguntas resueltas tienen pruebas con su identificador en el nombre:
-D-11, D-18, D-20, D-21, D-30, D-33, D-37, D-38, D-40, D-43, D-44, D-45, D-50, D-51, D-53, D-55, D-57, D-61, D-62, D-70, D-72, D-75, D-77, D-84, D-86, D-87, D-90, D-92, D-96, D-99, D-100, D-101, D-108, D-109, D-110, D-111, Q-09 y Q-39.
+Además de los requisitos, 39 decisiones y preguntas resueltas tienen pruebas con su identificador en el nombre:
+D-11, D-18, D-20, D-21, D-30, D-33, D-37, D-38, D-40, D-43, D-44, D-45, D-50, D-51, D-53, D-55, D-57, D-61, D-62, D-70, D-72, D-75, D-77, D-84, D-86, D-87, D-90, D-92, D-96, D-99, D-100, D-101, D-108, D-109, D-110, D-111, D-115, Q-09 y Q-39.
 
 Otras 66 pruebas no llevan identificador en el nombre: verifican piezas de apoyo, por ejemplo `Dinero`,
 `Cantidad`, el lector de montos, la persistencia o las pantallas del prototipo (`Pantalla04c_…`). Las que respaldan
@@ -209,7 +211,7 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | RF-25 | Guardar cada venta cobrada de forma inmediata en el almacenamiento local. | Debe | Indirecta | `VentaT0123_SeGuardaYSeLeeIgual`, `D18_LaBaseQuedaEnModoWal` |
 | RF-26 | Ofrecer atajos de teclado visibles en pantalla para las acciones frecuentes de venta (F1 Nue… | Debería | Manual o medición | Revisión manual en la App (F1 a F12, Supr, + y −) |
 | RF-27 | Mostrar en la pantalla de Ventas una barra de estado con el folio de la venta, la hora de ap… | Debería | Indirecta | `D53_BarraDeEstado_FolioSiguienteYCajaAbierta` |
-| RF-28 | Imprimir un ticket con folio al cobrar una venta, cuando el negocio tenga impresora. | Debería | Indirecta | `D84_Ticket_RespetaElAnchoDelPapel_ConAcentosEnPc850`, `D90_CajonDeDinero_SoloCuandoElTicketLoPide`, Sin prueba con impresora real (Q-34) |
+| RF-28 | Imprimir un ticket con folio al cobrar una venta, cuando el negocio tenga impresora. | Debería | Indirecta | `D84_Ticket_RespetaElAnchoDelPapel_ConAcentosEnPc850`, `D90_CajonDeDinero_SoloCuandoElTicketLoPide`, `D115_Acomodo_CambiaOrdenDatosYTamano_DelTicket`, `D115_NombreGrande_SeParteALaMitadDeColumnas`, Sin prueba con impresora real (Q-34) |
 | RF-29 | Informar con un mensaje claro cuando la impresión falle y permitir reintentar sin perder la… | Debería | Indirecta | `P09_SiLaImpresoraFalla_LaVentaQuedaGuardada_YSeReimprime`, `P09_F9_ReimprimeLaUltimaVentaDeQuienTieneLaSesion` |
 | RF-30 | Permitir crear un pedido de un cliente con renglones de producto y cantidad, fecha y hora de… | Debe | Indirecta | `Prototipo_P0121_SeGuardaConFolioYPreciosDeSuLista`, `SinRenglones_NiClienteActivo_NoSeGuarda`, `PedidoP0121_SeGuardaConFolioYPrecioFijado` |
 | RF-31 | Permitir editar y cancelar un pedido pendiente. | Debe | Directa | `RF31_Cancelar_PideMotivo_YElFolioNoSeReutiliza` |
@@ -248,7 +250,7 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | RF-64 | Mostrar una barra de navegación superior fija con las opciones Inicio, Ventas, Clientes, Gas… | Debe | Manual o medición | Revisión manual en la App |
 | RF-65 | Generar respaldos automáticos locales y permitir respaldos manuales a una memoria USB o disc… | Debe | Directa | `RF65_RespaldoEnMemoria_YRestaurar_P08_GuardaLoActualAntes`, `RF65_Respaldar_Revisar_YRestaurar_DevuelveLosDatosDelRespaldo`, `RF65_UnArchivoQueNoEsRespaldo_NoSeAcepta` |
 | RF-66 | Permitir cargar el logo del negocio desde Ajustes y mostrarlo como fondo de todas las pantal… | Debe | Directa | `RF66_Logo_SoloPngOJpgDeHasta2MB` |
-| RF-67 | Permitir al Dueño configurar el nombre del negocio, el límite de descuento, el umbral de Por… | Debe | Directa | `RF67_GuardarReglasTicketYMontosRapidos` |
+| RF-67 | Permitir al Dueño configurar el nombre del negocio, el límite de descuento, el umbral de Por… | Debe | Directa | `RF67_GuardarReglasTicketYMontosRapidos`, `D115_AcomodoDelTicket_SoloDueno_SeGuarda_YQuedaEnLaBitacora` |
 | RF-68 | Incluir una pantalla de ayuda que explique qué datos se guardan, dónde y quién los ve, sin p… | Debe | Directa | `RF68_RNF27_QueDatosGuarda_DiceQueDondeYQuien_SinPrometerOcultarNada` |
 | RF-69 | Permitir al Dueño y al Cajero asignar, cambiar o quitar un código de barras opcional a cua… | Por confirmar | Directa | `D109_CodigoDeBarras_CualquieraLoAsigna_KiloOPieza_SinRepetir_YVaALaBitacora`, `D109_Validar_De1A48SinEspacios`, `D109_Validar_MasDe48_NoSirve`, `D109_CualquierUnidad_YSeQuitaConVacio`, `D109_ConCodigo_SiPuedeCambiarDeUnidad`, `D100_CodigoQueNadieTiene_DiceQueHacer` |
 | RF-70 | Capturar los renglones de Ventas y Pedidos con un campo Código de barras y el botón Buscar… | Por confirmar | Directa | `D110_EscanearPorPieza_AgregaUna_YElSegundoSumaAlMismoRenglon`, `D110_EscanearPorKilo_NoAgrega_PideLaCantidadConElPrecioDelCliente`, `D110_Estimar_ValidaLaCantidad_YCalculaElImporte_SinAgregar`, `D110_CatalogoParaCliente_PreciosDeSuTipo_YCategoria`, revisión manual M-13 a M-16 |
@@ -312,21 +314,23 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | P-08 | Antes de restaurar un respaldo se guarda una copia de lo actual. | Provisional | Directa | `RF65_RespaldoEnMemoria_YRestaurar_P08_GuardaLoActualAntes` |
 | P-09 | Si la impresora falla, la venta queda guardada y el ticket se reimprime después (F9). | Provisional | Directa | `P09_F9_ReimprimeLaUltimaVentaDeQuienTieneLaSesion`, `P09_SiLaImpresoraFalla_LaVentaQuedaGuardada_YSeReimprime` |
 | P-10 | Si el efectivo contado no coincide con el esperado, el turno no se cierra sin escribir qué p… | Provisional | Directa | `P10_CorteQueCuadra_NoPideMotivo`, `P10_CorteQueNoCuadra_PideMotivo`, `P10_CorteQueSobra_TambienPideMotivo` |
+| P-11 | En el acomodo del ticket (D-115), el folio, los productos con su importe y el TOTAL siempre se imprimen. | Provisional | Directa | `P11_FolioProductosYTotal_NoSePuedenOcultar` |
 
 ## 10. Reporte de ejecución
 
 | Dato | Valor |
 |---|---|
-| Fecha | 2026-11-26 |
-| Versión probada | Commit `55d5c8c` de la rama `2.0`. Los commits siguientes hasta `38baa96` solo cambian documentación y `herramientas/medir.ps1` |
+| Fecha | 2026-11-30 |
+| Versión probada | Rama `2.0` después de `b158b82`, con el acomodo del ticket (D-115) todavía sin commit |
 | Comando | `dotnet test` |
-| Resultado | **371 de 371 correctas**, 0 fallidas, 0 omitidas |
+| Resultado | **380 de 380 correctas**, 0 fallidas, 0 omitidas |
 
 | Fecha | Dominio | Aplicación | Infraestructura | Total | Resultado | Cambio |
 |---|---|---|---|---|---|---|
 | 2026-11-25 11:23 | 165 | 118 | 25 | 308 | Todas correctas | Primera versión del plan |
 | 2026-11-25 12:05 | 165 | 121 | 53 | 339 | Todas correctas | Brechas RF-15, RF-47, RF-68, RNF-27 y RNF-09 |
 | 2026-11-26 | 177 | 127 | 67 | 371 | Todas correctas | Versión 2: código de barras para todo producto (D-109), captura nueva (D-110) y báscula serie (D-111) |
+| 2026-11-30 | 182 | 128 | 70 | 380 | Todas correctas | Acomodo del ticket (D-115, P-11) |
 
 **Revisión manual (sección 7):**
 
@@ -337,6 +341,7 @@ un requisito aparecen en la matriz como cobertura indirecta.
 | 2026-11-25 | M-12 ¿Qué datos guarda? | Usuario (Enrique), con datos de prueba | Cumple |
 | 2026-11-26 | M-14 búsqueda (F3, pestañas, 3 columnas, Enter) y M-15 sin báscula (aviso, importe estimado, Enter agrega) | Asistente, con datos de prueba | Cumple |
 | 2026-11-26 | M-16 Pedidos (código, búsqueda con precios del cliente y cantidad) y M-17 Ajustes → Báscula (sin báscula real) | Usuario (Enrique), con datos de prueba | Cumple |
+| 2026-11-30 | M-18 Acomodo del ticket (orden, casillas, vista previa, guardar y volver a abrir), sin impresora real | Asistente, con datos de prueba | Cumple |
 
 Pendientes de registrar: M-01, M-02, M-04, M-05, M-06, M-07 y M-13.
 

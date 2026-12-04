@@ -162,4 +162,58 @@ public sealed class RespaldoEImpresionTests : IDisposable
         Assert.Equal("Carnicería Princesa · Av. Juárez", renglones[0]);
         Assert.Equal("10 · Colima, Colima", renglones[1]);
     }
+
+    [Fact]
+    public void D115_Acomodo_CambiaOrdenDatosYTamano_DelTicket()
+    {
+        var diseno = DisenoTicket.Predeterminado.Mover(SeccionTicket.Pie, -1).Mover(SeccionTicket.Pie, -1) with
+        {
+            MostrarCajero = false,
+            MostrarCliente = false,
+            MostrarPrecioUnitario = false,
+            TotalGrande = false,
+            AlineacionPie = AlineacionTicket.Izquierda,
+        };
+        var bytes = TicketEscPos.Ticket(TicketT0123(), 58, diseno);
+        var renglones = Renglones(bytes);
+
+        Assert.DoesNotContain(renglones, r => r.Contains("Atendió", StringComparison.Ordinal));
+        Assert.DoesNotContain(renglones, r => r.Contains("Taquería Don Beto", StringComparison.Ordinal));
+        Assert.DoesNotContain(renglones, r => r.Contains(" x $175.00", StringComparison.Ordinal));
+        var bistec = Assert.Single(renglones, r => r.Contains("Bistec", StringComparison.Ordinal));
+        Assert.EndsWith("$218.75", bistec, StringComparison.Ordinal); // Producto e importe en un renglón.
+
+        var pie = Array.FindIndex(renglones, r => r.Contains("¡Gracias por su compra!", StringComparison.Ordinal));
+        var productos = Array.FindIndex(renglones, r => r.Contains("Bistec", StringComparison.Ordinal));
+        var total = Array.FindIndex(renglones, r => r.Contains("TOTAL", StringComparison.Ordinal));
+        Assert.True(pie < productos && productos < total);
+
+        byte[] altoDoble = [0x1D, (byte)'!', 0x01];
+        Assert.Equal(-1, bytes.AsSpan().IndexOf(altoDoble)); // TOTAL normal.
+        Assert.NotEqual(-1, TicketEscPos.Ticket(TicketT0123(), 58).AsSpan().IndexOf(altoDoble));
+    }
+
+    [Fact]
+    public void D115_NombreGrande_SeParteALaMitadDeColumnas()
+    {
+        var ticket = TicketT0123() with { NombreNegocio = "Carnicería Princesa de Colima" };
+        var renglones = Renglones(TicketEscPos.Ticket(ticket, 58));
+        Assert.Contains(renglones, r => r.EndsWith("Carnicería", StringComparison.Ordinal));
+        Assert.Contains(renglones, r => r.EndsWith("Princesa de", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void D115_Acomodo_SeGuardaComoJson_YUnTextoDanadoUsaElPredeterminado()
+    {
+        var diseno = DisenoTicket.Predeterminado.Mover(SeccionTicket.Productos, -1) with
+        {
+            MostrarPago = false,
+            AlineacionEncabezado = AlineacionTicket.Izquierda,
+        };
+
+        Assert.Equal(diseno, DisenoTicketAJson.DeJson(DisenoTicketAJson.AJson(diseno)));
+        Assert.Equal(DisenoTicket.Predeterminado, DisenoTicketAJson.DeJson("no es json"));
+        Assert.Equal(DisenoTicket.Predeterminado, DisenoTicketAJson.DeJson(
+            DisenoTicketAJson.AJson(DisenoTicket.Predeterminado).Replace("\"Pie\"", "\"Encabezado\"", StringComparison.Ordinal)));
+    }
 }

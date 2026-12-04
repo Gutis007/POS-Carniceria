@@ -174,7 +174,7 @@ Basado en el diagrama de clases de Lucidchart, con los cambios del SRS v1.4 y de
 | `Gasto` | Categoria, Monto, FormaPago, Proveedor, Comprobante, Nota, Usuario, Turno | |
 | `GastoRecurrente` | Nombre, Categoria, Monto, Aproximado, Frecuencia, Dia, AvisarDiasAntes, FormaPagoHabitual, Proveedor | **Nuevo**: no está en el diagrama de clases. Dia: de la semana (semanal), 15 y último (quincenal) o del mes (mensual) (D-70) |
 | `Bitacora` | Fecha, Usuario, Accion, Detalle, Autorizo | **Solo agregar**: sin editar ni borrar |
-| `Configuracion` | NombreNegocio, Logo, LimiteDescuento (10 %), UmbralPorVencer (3), MaxKgRenglon (100), Ticket, MontosRapidos de Abrir caja (D-43), PlantillaUsada (D-45), TipoClientePredeterminado (Mostrador, D-51), EscalaInterfaz (90 %, D-96) | Una sola fila |
+| `Configuracion` | NombreNegocio, Logo, LimiteDescuento (10 %), UmbralPorVencer (3), MaxKgRenglon (100), Ticket (encabezado, pie y acomodo, D-115), MontosRapidos de Abrir caja (D-43), PlantillaUsada (D-45), TipoClientePredeterminado (Mostrador, D-51), EscalaInterfaz (90 %, D-96) | Una sola fila |
 | `ContadorFolio` | Serie (T/P/A), Ultimo | Se incrementa en la misma transacción |
 
 ### Tipos de valor
@@ -231,6 +231,7 @@ Impleméntalas y márcalas con `// PENDIENTE-CONFIRMAR (P-xx)`. Ponles una prueb
 | P-08 | Antes de restaurar un respaldo se guarda una copia de lo actual. |
 | P-09 | Si la impresora falla, la venta queda guardada y el ticket se reimprime después (F9). |
 | P-10 | Si el efectivo contado no coincide con el esperado, el turno no se cierra sin escribir qué pasó (D-25). |
+| P-11 | En el acomodo del ticket (D-115), el folio, los productos con su importe y el TOTAL siempre se imprimen: no se pueden ocultar. |
 
 ---
 

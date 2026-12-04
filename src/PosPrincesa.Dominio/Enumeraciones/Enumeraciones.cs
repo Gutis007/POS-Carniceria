@@ -84,3 +84,20 @@ public enum SerieFolio
     /// <summary>D-61: los abonos llevan folio A-0000.</summary>
     Abono,
 }
+
+/// <summary>D-115: bloques del ticket de venta, en el orden que elige el Dueño.</summary>
+public enum SeccionTicket
+{
+    Encabezado,
+    DatosVenta,
+    Productos,
+    Totales,
+    Pie,
+}
+
+/// <summary>D-115: alineación del encabezado y del pie del ticket.</summary>
+public enum AlineacionTicket
+{
+    Centrado,
+    Izquierda,
+}

@@ -239,6 +239,12 @@ namespace PosPrincesa.Infraestructura.Datos.Migraciones
                     b.Property<string>("BasculaPuerto")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("DisenoTicket")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("{\"Orden\":[\"Encabezado\",\"DatosVenta\",\"Productos\",\"Totales\",\"Pie\"],\"MostrarFechaHora\":true,\"MostrarCajero\":true,\"MostrarCliente\":true,\"MostrarPrecioUnitario\":true,\"MostrarPago\":true,\"MostrarCambio\":true,\"NombreGrande\":true,\"TotalGrande\":true,\"AlineacionEncabezado\":\"Centrado\",\"AlineacionPie\":\"Centrado\"}");
+
                     b.Property<string>("EncabezadoTicket")
                         .HasColumnType("TEXT");
 

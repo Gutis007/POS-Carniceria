@@ -67,6 +67,7 @@ public sealed partial class AjustesViewModel(
 
     private string? _impresora;
     private int? _anchoPapel;
+    private DisenoTicket _disenoTicket = DisenoTicket.Predeterminado;
     private bool _cargandoEscala;
 
     // ============ Báscula (D-111) ============
@@ -175,6 +176,7 @@ public sealed partial class AjustesViewModel(
             _cargandoEscala = false;
             _impresora = a.Impresora;
             _anchoPapel = a.AnchoPapelMm;
+            _disenoTicket = a.DisenoTicket;
             HayImpresora = a.Impresora is not null;
             TextoImpresora = a.Impresora is { } i ? $"{i} · papel de {a.AnchoPapelMm} mm" : "Sin configurar";
             Usuarios.Clear();
@@ -322,6 +324,19 @@ public sealed partial class AjustesViewModel(
         {
             Aviso = "Impresora guardada. Usa \"Imprimir prueba\" para revisarla.";
             await CargarAsync();
+        }
+    }
+
+    /// <summary>D-115: ventana para acomodar el ticket, con vista previa de lo que está escrito en Ajustes.</summary>
+    [RelayCommand]
+    private async Task AcomodoTicketAsync()
+    {
+        var dialogo = new AcomodoTicketDialogViewModel(ejecutor, _disenoTicket, NombreNegocio, Encabezado, Pie, _anchoPapel);
+        if (await dialogos.MostrarAsync(dialogo))
+        {
+            _disenoTicket = dialogo.Diseno;
+            Mensaje = null;
+            Aviso = "Acomodo del ticket guardado. La próxima venta ya sale así.";
         }
     }
 

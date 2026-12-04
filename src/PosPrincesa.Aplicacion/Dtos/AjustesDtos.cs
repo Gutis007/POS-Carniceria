@@ -20,7 +20,8 @@ public sealed record AjustesDto(
     int? AnchoPapelMm,
     int EscalaInterfaz,
     IReadOnlyList<UsuarioListaDto> Usuarios,
-    EstadoRespaldoDto Respaldo);
+    EstadoRespaldoDto Respaldo,
+    DisenoTicket DisenoTicket);
 
 /// <summary>RF-67: lo que se guarda con "Guardar cambios" (D-85).</summary>
 public sealed record AjustesNuevos(

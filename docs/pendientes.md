@@ -3,7 +3,7 @@
 | Dato | Valor |
 |---|---|
 | Identificador | POS-PEN |
-| Versión del documento | Se actualiza con cada pregunta (abiertas: Q-34, Q-39, Q-40, Q-41, Q-42, Q-43 y Q-44) |
+| Versión del documento | Se actualiza con cada pregunta (abiertas: Q-34, Q-39, Q-40, Q-41, Q-42, Q-43, Q-44 y Q-45) |
 | Fecha | 2026-11-30 |
 | Autor | Enrique Xavier Marin Feliciano |
 | Estado | Vigente |
@@ -24,3 +24,4 @@ inventa reglas. Al responder, anotar la decisión en `decisiones.md` y borrar la
 | Q-42 | 2026-11-30 | Si el Dueño olvida su PIN, ¿cómo se recupera el acceso? Hoy la App no tiene forma de hacerlo y nadie más puede restablecerlo (P-06 pide el PIN del Dueño). | Inicio de sesión; `docs/guia-de-operacion.docx` sección 8 | Nada: la guía de operación lo marca como pendiente. No se inventó un procedimiento. |
 | Q-43 | 2026-11-30 | ¿Qué prioridad tienen los requisitos nuevos de la versión 2: RF-69 (código de barras en cualquier producto), RF-70 (captura con código, Buscar producto y ventana de cantidad) y RF-71 (báscula por puerto serie)? Debe, Debería o Podría. | SRS v1.4 (sección 3.1 y matriz) y `requisitos.md` | Quedaron como "Por confirmar". Los tres ya están hechos y probados en la versión 2. |
 | Q-44 | 2026-11-30 | El SRS (RF-09) dice que la pestaña ★ Favoritos muestra **los más vendidos en orden descendente**, pero la App muestra **los productos que el Dueño marca como favoritos**. ¿Cuál es la regla? | RF-09; `BuscarProductoDialogViewModel` y `CatalogoService` | No se cambió ni el SRS ni la App: el SRS v1.4 conserva el texto de RF-09 sobre los más vendidos y la App sigue igual. |
+| Q-45 | 2026-11-30 | En el acomodo del ticket (D-115), ¿está bien que el folio, los productos con su importe y el TOTAL **siempre** se impriman? ¿Falta algún dato que quieras poder quitar o agregar (por ejemplo el teléfono del cliente o el número de renglones)? | Ajustes → Acomodo del ticket; P-11 | Se dejaron fijos (P-11, `PENDIENTE-CONFIRMAR`) y se ocultan solo fecha y hora, quién atendió, cliente, precio por unidad, forma de pago y cambio |

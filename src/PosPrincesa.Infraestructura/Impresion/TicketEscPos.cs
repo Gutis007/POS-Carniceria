@@ -1,7 +1,7 @@
-﻿using System.Globalization;
-using System.Text;
+﻿using System.Text;
+using PosPrincesa.Aplicacion.Impresion;
 using PosPrincesa.Aplicacion.Puertos;
-using PosPrincesa.Dominio.Enumeraciones;
+using PosPrincesa.Dominio.Valores;
 
 namespace PosPrincesa.Infraestructura.Impresion;
 
@@ -13,74 +13,43 @@ public static class TicketEscPos
 {
     private const byte Esc = 0x1B;
     private const byte Gs = 0x1D;
-    private static readonly CultureInfo Invariante = CultureInfo.InvariantCulture;
 
     static TicketEscPos() => Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
     private static Encoding Pc850 => Encoding.GetEncoding(850);
 
-    public static int Columnas(int anchoPapelMm) => anchoPapelMm >= 80 ? 48 : 32;
+    public static int Columnas(int anchoPapelMm) => ArmadorTicket.Columnas(anchoPapelMm);
 
-    public static byte[] Ticket(Ticket t, int anchoPapelMm)
+    /// <summary>D-115: el acomodo lo decide <see cref="ArmadorTicket"/>; aquí solo se traduce a comandos.</summary>
+    public static byte[] Ticket(Ticket t, int anchoPapelMm, DisenoTicket? diseno = null)
     {
-        var ancho = Columnas(anchoPapelMm);
-        var b = new Constructor(ancho);
+        var b = new Constructor(Columnas(anchoPapelMm));
         b.Iniciar();
         if (t.AbrirCajon)
         {
             b.AbrirCajon();
         }
 
-        b.Centrado(true);
-        b.Grande(true);
-        b.Linea(t.NombreNegocio);
-        b.Grande(false);
-        if (!string.IsNullOrWhiteSpace(t.Encabezado))
+        // Los comandos de formato solo se mandan cuando cambian, como en el ticket de D-84.
+        var (centrado, tamano, negritas) = (false, TamanoRenglon.Normal, false);
+        foreach (var r in ArmadorTicket.Armar(t, diseno ?? DisenoTicket.Predeterminado, Columnas(anchoPapelMm)))
         {
-            b.Parrafo(t.Encabezado);
-        }
+            if (r.Centrado != centrado)
+            {
+                b.Centrado(centrado = r.Centrado);
+            }
 
-        b.Centrado(false);
-        b.Separador();
-        b.Columnas($"Folio {t.Folio}", t.FechaLocal.ToString("dd/MM/yyyy HH:mm", Invariante));
-        b.Linea($"Atendió: {t.Cajero}");
-        if (!string.IsNullOrWhiteSpace(t.Cliente))
-        {
-            b.Parrafo($"Cliente: {t.Cliente}");
-        }
+            if (r.Tamano != tamano)
+            {
+                b.Tamano(tamano = r.Tamano);
+            }
 
-        b.Separador();
-        foreach (var r in t.Renglones)
-        {
-            b.Parrafo(r.Producto);
-            var unidad = r.Cantidad.Unidad == UnidadVenta.Kilo ? "kg" : "pza";
-            b.Columnas($"  {r.Cantidad.Valor.ToString(r.Cantidad.Unidad == UnidadVenta.Kilo ? "0.000" : "0", Invariante)} {unidad} x {r.PrecioUnitario}", r.Importe.ToString());
-        }
+            if (r.Negritas != negritas)
+            {
+                b.Negritas(negritas = r.Negritas);
+            }
 
-        b.Separador();
-        if (t.Descuento.EsPositivo)
-        {
-            b.Columnas("Subtotal", t.Subtotal.ToString());
-            b.Columnas("Descuento", $"-{t.Descuento}");
-        }
-
-        b.Negritas(true);
-        b.AltoDoble(true);
-        b.Columnas("TOTAL", t.Total.ToString());
-        b.AltoDoble(false);
-        b.Negritas(false);
-        b.Columnas(t.FormaPago, t.Recibido.EsPositivo ? $"Recibí {t.Recibido}" : string.Empty);
-        if (t.Cambio.EsPositivo)
-        {
-            b.Columnas("Cambio", t.Cambio.ToString());
-        }
-
-        if (!string.IsNullOrWhiteSpace(t.Pie))
-        {
-            b.Separador();
-            b.Centrado(true);
-            b.Parrafo(t.Pie);
-            b.Centrado(false);
+            b.Linea(r.Texto);
         }
 
         b.Cortar();
@@ -104,41 +73,7 @@ public static class TicketEscPos
     }
 
     /// <summary>Corta un texto en renglones del ancho del papel, sin partir palabras si se puede.</summary>
-    public static IReadOnlyList<string> Partir(string texto, int ancho)
-    {
-        var renglones = new List<string>();
-        foreach (var parrafo in texto.Replace("\r", string.Empty, StringComparison.Ordinal).Split('\n'))
-        {
-            var actual = new StringBuilder();
-            foreach (var palabra in parrafo.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            {
-                var resto = palabra;
-                while (resto.Length > ancho)
-                {
-                    if (actual.Length > 0)
-                    {
-                        renglones.Add(actual.ToString());
-                        actual.Clear();
-                    }
-
-                    renglones.Add(resto[..ancho]);
-                    resto = resto[ancho..];
-                }
-
-                if (actual.Length > 0 && actual.Length + 1 + resto.Length > ancho)
-                {
-                    renglones.Add(actual.ToString());
-                    actual.Clear();
-                }
-
-                actual.Append(actual.Length > 0 ? " " : string.Empty).Append(resto);
-            }
-
-            renglones.Add(actual.ToString());
-        }
-
-        return renglones;
-    }
+    public static IReadOnlyList<string> Partir(string texto, int ancho) => ArmadorTicket.Partir(texto, ancho);
 
     private sealed class Constructor(int ancho)
     {
@@ -157,10 +92,13 @@ public static class TicketEscPos
 
         public void Negritas(bool si) => Comando(Esc, (byte)'E', (byte)(si ? 1 : 0));
 
-        // Doble ancho y doble alto: el texto ocupa el doble, así que se usa solo en una línea corta.
-        public void Grande(bool si) => Comando(Gs, (byte)'!', (byte)(si ? 0x11 : 0x00));
-
-        public void AltoDoble(bool si) => Comando(Gs, (byte)'!', (byte)(si ? 0x01 : 0x00));
+        // Grande = doble ancho y doble alto (caben la mitad de las columnas); AltoDoble conserva el ancho.
+        public void Tamano(TamanoRenglon tamano) => Comando(Gs, (byte)'!', tamano switch
+        {
+            TamanoRenglon.Grande => 0x11,
+            TamanoRenglon.AltoDoble => 0x01,
+            _ => 0x00,
+        });
 
         public void Linea(string texto)
         {
@@ -175,21 +113,6 @@ public static class TicketEscPos
             {
                 Linea(renglon);
             }
-        }
-
-        public void Separador() => Linea(new string('-', ancho));
-
-        /// <summary>Texto a la izquierda y monto a la derecha; si no caben, el monto baja de renglón.</summary>
-        public void Columnas(string izquierda, string derecha)
-        {
-            if (izquierda.Length + 1 + derecha.Length <= ancho)
-            {
-                Linea(izquierda + new string(' ', ancho - izquierda.Length - derecha.Length) + derecha);
-                return;
-            }
-
-            Parrafo(izquierda);
-            Linea(derecha.PadLeft(ancho));
         }
 
         public void Cortar()

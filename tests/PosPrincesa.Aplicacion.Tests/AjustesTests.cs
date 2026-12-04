@@ -298,4 +298,29 @@ public sealed class AjustesTests : IDisposable
             (await leer.Bitacora.ConsultarAsync(hoy, null, CategoriaBitacora.UsuariosYRespaldo)).Valor.Select(r => r.Accion));
         Assert.Empty((await leer.Bitacora.ConsultarAsync(hoy.AddDays(-1), null, CategoriaBitacora.Todo)).Valor);
     }
+
+    [Fact]
+    public async Task D115_AcomodoDelTicket_SoloDueno_SeGuarda_YQuedaEnLaBitacora()
+    {
+        var nuevo = DisenoTicket.Predeterminado.Mover(SeccionTicket.Pie, -1) with { MostrarCliente = false, TotalGrande = false };
+
+        _entorno.Sesion.Iniciar(AnaId, Rol.Cajero, "Ana");
+        using (var op = _entorno.NuevaOperacion())
+        {
+            Assert.Equal("Solo el dueño cambia los ajustes.", (await op.Ajustes.GuardarDisenoTicketAsync(nuevo)).MensajeError);
+        }
+
+        _entorno.Sesion.Iniciar(DuenoId, Rol.Dueno, "Don Chuy");
+        using (var op = _entorno.NuevaOperacion())
+        {
+            Assert.True((await op.Ajustes.GuardarDisenoTicketAsync(nuevo)).EsExito);
+            Assert.True((await op.Ajustes.GuardarDisenoTicketAsync(nuevo)).EsExito); // Sin cambios: no se anota otra vez.
+        }
+
+        using var leer = _entorno.NuevaOperacion();
+        Assert.Equal(nuevo, (await leer.Ajustes.PantallaAsync()).Valor.DisenoTicket);
+        var registro = Assert.Single(await leer.Contexto.Bitacora.Where(b => b.Accion == AccionBitacora.AjustesCambiados).ToListAsync());
+        Assert.StartsWith("Acomodo del ticket: orden Encabezado, Datos de la venta, Productos, Totales y pago, Pie; imprime todos los datos", registro.Detalle);
+        Assert.Contains("→ orden Encabezado, Datos de la venta, Productos, Pie, Totales y pago; sin cliente; nombre grande; TOTAL normal", registro.Detalle);
+    }
 }
